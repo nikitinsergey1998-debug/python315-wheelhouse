@@ -21,11 +21,11 @@ These are community-built binary distributions. They are not official upstream r
 
 | Package | Upstream version | Python ABI | Platform | Build status |
 |---|---:|---|---|---|
-| [libtorrent](https://github.com/arvidn/libtorrent) | 2.1.3 | `cp315` | `win_amd64` | Built and smoke-tested; wheel attached to draft release |
+| [libtorrent](https://github.com/arvidn/libtorrent) | 2.1.3 | `cp315` | `win_amd64` | License-annotated wheel candidate prepared; draft asset replacement pending |
 
-Current verified libtorrent wheel: `libtorrent-2.1.3-cp315-cp315-win_amd64.whl` (9,400,004 bytes). SHA-256: `A885AD574215CF8F0F13B94A63C8DBDD769F19E49313180E280CD1F6EC1104DC`.
+Current verified libtorrent wheel: `libtorrent-2.1.3-cp315-cp315-win_amd64.whl` (9,122,531 bytes). SHA-256: `21BDB1D73624C7D9E3ADD612E349B01F0ABD3251FC3858BB8B496AAEA8A166F0`.
 
-The libtorrent wheel is built from the original libtorrent 2.1.3 C++ source and its Python bindings. It is not a replacement implementation.
+The libtorrent wheel is built from the original libtorrent 2.1.3 C++ source and its Python bindings. It is not a replacement implementation. The license-annotated candidate adds 12 PEP 639 `License-File` entries and preserves the native extension and DLL payload. The existing GitHub draft asset is still the earlier unannotated wheel and must be replaced before publication.
 
 ## Installing a wheel
 
@@ -69,7 +69,7 @@ The following details apply to the locally built wheel prepared for the first pa
 | Boost | 1.92.0 |
 | OpenSSL used for linking | 4.1.1 |
 | Wheel filename | `libtorrent-2.1.3-cp315-cp315-win_amd64.whl` |
-| Wheel size | 9,400,004 bytes |
+| Wheel size | 9,122,531 bytes (license-annotated candidate) |
 
 The repaired wheel bundles the detected OpenSSL runtime libraries and Microsoft C++ runtime DLL. Windows system libraries and the Python runtime are not bundled.
 
@@ -85,7 +85,7 @@ The installed wheel was tested in a separate CPython 3.15 virtual environment:
 - Session state serialization and restoration.
 - `pip check` reported no broken requirements.
 
-These checks are smoke tests, not a complete upstream test-suite run. WebTorrent/WebRTC connectivity and full transfer interoperability have not yet been verified.
+These checks were run on the original binary before license repackaging; the native extension and DLL payloads were preserved unchanged. The repackaged wheel passed ZIP CRC, PEP 639 metadata/path, and full `RECORD` hash/size validation, but has not yet been imported on Windows after repackaging. These checks are not a complete upstream test-suite run. WebTorrent/WebRTC connectivity and full transfer interoperability have not yet been verified.
 
 ## Repository layout
 

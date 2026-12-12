@@ -22,8 +22,8 @@ The extension was built from the upstream libtorrent source tag `v2.1.3` (commit
 | Python | CPython 3.15 |
 | ABI | `cp315` |
 | Platform | Windows x86-64 |
-| File size | 9,400,004 bytes |
-| SHA-256 | `A885AD574215CF8F0F13B94A63C8DBDD769F19E49313180E280CD1F6EC1104DC` |
+| File size | 9,122,531 bytes |
+| SHA-256 | `21BDB1D73624C7D9E3ADD612E349B01F0ABD3251FC3858BB8B496AAEA8A166F0` |
 
 ### Included runtime dependencies
 
@@ -73,24 +73,31 @@ These are targeted smoke tests, not a complete upstream test-suite run.
 
 ### Licensing and redistribution
 
-This is an independently built binary distribution and is not an official upstream libtorrent release.
+The license-annotated candidate now contains the component notices and license texts under `.dist-info/licenses/`. Its Core Metadata is version 2.4 and includes 12 `License-File` entries. The PEP 639 paths match the archive layout.
 
-The corrected component inventory and full license texts are in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) and the `licenses/` directory. These materials identify the BSD, Boost, Mark Adler, Orson Peters, MPL, MIT, and Apache notices relevant to the recorded build.
+Validation performed on this repackaged candidate:
 
-**Do not publish the current wheel as a standalone asset yet.** Its recorded build predates embedding the notice files into `.dist-info/licenses/`. Before publication, either rebuild/repackage the wheel with the license files and regenerate `RECORD`, or attach a companion archive containing `THIRD_PARTY_NOTICES.md` and all applicable files from `licenses/`. If the wheel is repackaged, update the SHA-256 below and replace the old release asset.
+- ZIP CRC test passed.
+- All 12 declared `License-File` paths exist.
+- All 26 wheel file entries are represented in `RECORD` with matching SHA-256 and size values.
+- The two bundled `msvcp140.dll` copies are byte-identical and match the recorded Redistributable SHA-256.
 
-For MPL 2.0 components, recipients must be told how to obtain the corresponding source code form by reasonable means in a timely manner. The exact libdatachannel and libjuice source commits are linked in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). The current source record does not document local modifications to those components; publish any such modifications if they exist.
+The native extension and DLL payloads were copied unchanged from the original wheel. The earlier smoke tests were run on that original wheel; the repackaged candidate still needs a fresh installation/import smoke test on Windows CPython 3.15.
 
-The wheel contains an unmodified `msvcp140.dll` copied from the Visual Studio 2022 x64 Redistributable folder. Microsoft's redistribution permission is subject to a valid Visual Studio license and its terms. Confirm that the publisher's specific license covers this distribution scenario before publishing.
+For MPL 2.0 components, recipients must be told how to obtain the corresponding source code form by reasonable means in a timely manner. The exact libdatachannel and libjuice source commits are linked in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). The build record does not document local modifications; any such modifications must also be made available.
 
+The wheel contains an unmodified `msvcp140.dll` copied from the Visual Studio 2022 x64 Redistributable folder. Microsoft's redistribution permission is subject to a valid Visual Studio license and its terms. Confirm that the publisher's specific license covers this distribution scenario.
+
+**Important:** the GitHub draft release still has the old asset (SHA-256 `A885AD574215CF8F0F13B94A63C8DBDD769F19E49313180E280CD1F6EC1104DC`). Replace that asset with the new candidate before publishing.
 ---
 
 **Publication checklist**
 
 - [ ] Verify that the actual wheel contents still match the component inventory.
-- [ ] Run [`tools/embed_wheel_licenses.py`](../tools/embed_wheel_licenses.py) to embed the full notices and license texts in `.dist-info/licenses/`, or attach a companion `libtorrent-2.1.3-third-party-notices.zip`.
+- [x] Embed the third-party notices and license texts in `.dist-info/licenses/` and regenerate `RECORD`.
 - [ ] Verify that both MPL source links resolve to the exact pinned source revisions and that no local MPL modifications are omitted.
 - [ ] Confirm the publisher holds the required Visual Studio license for redistributing the unmodified `msvcp140.dll`.
 - [ ] Attach the final wheel and companion license archive to the GitHub Release.
-- [ ] Confirm the final wheel filename, size, and SHA-256; update this file and README if the wheel changes.
+- [x] Confirm the repackaged candidate filename, size, and SHA-256.
+- [ ] Replace the old binary asset in the GitHub draft release and verify its uploaded SHA-256.
 - [ ] Publish only after all checks above are complete.

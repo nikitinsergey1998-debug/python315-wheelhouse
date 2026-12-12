@@ -192,9 +192,10 @@ The raw wheel was inspected with `delvewheel show` and repaired with `delvewheel
 
 - the OpenSSL binary directory as an additional DLL search path;
 - `--namespace-pkg libtorrent` to preserve the root-level extension module name and avoid adding a package `__init__.py);
+- `--no-mangle msvcp140.dll` so the Microsoft runtime DLL retains its original filename and bytes;
 - a separate output directory so the raw wheel remained unchanged.
 
-Example command shape (replace paths for the local machine):
+Example command shape (replace paths for the local machine; the MSVC Redistributable directory is included explicitly and `msvcp140.dll` is excluded from name mangling):
 
 ```powershell
 delvewheel repair --add-path "C:\Program Files\OpenSSL-Win64\bin" --namespace-pkg libtorrent -w <repaired-wheel-directory> <raw-wheel>
@@ -202,7 +203,7 @@ delvewheel repair --add-path "C:\Program Files\OpenSSL-Win64\bin" --namespace-pk
 
 ### Namespace-package warning
 
-During repair, delvewheel warned that the namespace package contains a root-level extension module and therefore needs an additional copy of the vendored DLLs. The resulting wheel contains the repaired DLLs both beside the extension under `libtorrent/` and in `libtorrent.libs/`.
+During repair, delvewheel warned that the namespace package contains a root-level extension module and therefore needs an additional copy of the vendored DLLs. The resulting wheel contains the vendored DLLs both beside the extension under `libtorrent/` and in `libtorrent.libs/`. `msvcp140.dll` retains its original filename (it is not hash-mangled); the OpenSSL DLLs are renamed by delvewheel.
 
 This duplication was observed in the validated artifact. It was not removed manually because the repaired wheel passed the isolated import test. A future packaging revision may investigate a regular-package layout that avoids duplicate vendored DLLs, but must preserve the import name and upstream Python API.
 
@@ -211,10 +212,10 @@ This duplication was observed in the validated artifact. It was not removed manu
 | Property | Value |
 |---|---|
 | Wheel | `libtorrent-2.1.3-cp315-cp315-win_amd64.whl` |
-| Size | 9,400,158 bytes |
-| SHA-256 | `D5CAABDC4BCBA56F8657A8FA8EECFBADB508A50301BBF1CF6C7BA43687377BC1` |
+| Size | 9,400,004 bytes |
+| SHA-256 | `A885AD574215CF8F0F13B94A63C8DBDD769F19E49313180E280CD1F6EC1104DC` |
 
-The wheel was copied to the local wheelhouse and the source and destination SHA-256 hashes were compared successfully.
+The Microsoft runtime DLL in both vendored locations was compared against the original Visual Studio Redistributable file. Its SHA-256 was identical: `0F885B509A685D2BBFA652FED26B5FB31D88FBDAB0A978C641D1C7B8AA460AA9`. The final wheel was installed and smoke-tested in a separate CPython 3.15 virtual environment. The final wheel was then copied to the local wheelhouse and the source and destination SHA-256 hashes were compared successfully.
 
 ## 8. Verification performed
 

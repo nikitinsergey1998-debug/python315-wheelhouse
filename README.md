@@ -21,7 +21,7 @@ These are community-built binary distributions. They are not official upstream r
 
 | Package | Upstream version | Python ABI | Platform | Build status |
 |---|---:|---|---|---|
-| [libtorrent](https://github.com/arvidn/libtorrent) | 2.1.3 | `cp315` | `win_amd64` | Built and smoke-tested; release asset pending |
+| [libtorrent](https://github.com/arvidn/libtorrent) | 2.1.3 | `cp315` | `win_amd64` | Built and smoke-tested; wheel attached to draft release |
 
 Current verified libtorrent wheel: `libtorrent-2.1.3-cp315-cp315-win_amd64.whl` (9,400,004 bytes). SHA-256: `A885AD574215CF8F0F13B94A63C8DBDD769F19E49313180E280CD1F6EC1104DC`.
 
@@ -100,7 +100,7 @@ python315-wheelhouse/
     └── package-specific build notes and checksums
 ```
 
-Binary wheels are distributed through GitHub Releases rather than committed directly to the source tree.
+Binary wheels are distributed through GitHub Releases rather than committed directly to the source tree. The current libtorrent release is still a draft; publish it only after the companion license materials and Microsoft runtime redistribution check are complete.
 
 ## Third-party components and licensing
 

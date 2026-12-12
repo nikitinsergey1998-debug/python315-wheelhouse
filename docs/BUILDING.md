@@ -259,7 +259,7 @@ This document records the actual build and tests performed for this wheel. Updat
 
 ## 10. License materials required for distribution
 
-The original wheel was created before the corrected license inventory was completed. The build record does not establish that the wheel contains the applicable license texts in its `.dist-info/licenses/` directory. Do not distribute the wheel without accompanying license materials.
+The original wheel uploaded to the draft release was created before the corrected license inventory was completed and contains no embedded license directory. A replacement candidate has now been prepared from that original wheel with the applicable component notices and license texts embedded under `.dist-info/licenses/`.
 
 For the release candidate, include:
 
@@ -290,4 +290,4 @@ The script leaves the original wheel unchanged and writes a new wheel to `dist-l
 - regenerates every hash and size in `.dist-info/RECORD`;
 - checks the resulting ZIP archive and prints the new file size and SHA-256.
 
-Install the newly generated wheel into a fresh CPython 3.15 virtual environment and repeat the import/session smoke tests before replacing the draft release asset. The release description, README, and checksum must all be updated to the new wheel's SHA-256.
+Candidate validation completed: ZIP CRC passed, all 12 License-File paths exist, all 26 file entries have correct RECORD hashes and sizes, and the two msvcp140.dll copies match the build-record SHA-256. The original extension and DLL payloads are byte-for-byte preserved. The repackaged candidate has not yet been installed/imported on Windows after repackaging; repeat the import/session smoke tests before treating it as fully runtime-verified. Candidate size: 9,122,531 bytes. Candidate SHA-256: `21BDB1D73624C7D9E3ADD612E349B01F0ABD3251FC3858BB8B496AAEA8A166F0`. Replace the existing draft asset and update published checksums before release.

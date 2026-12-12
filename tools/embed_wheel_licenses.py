@@ -140,7 +140,11 @@ def main() -> int:
         payload: Dict[str, bytes] = {}
         payload[f"{prefix}THIRD_PARTY_NOTICES.md"] = notices_path.read_bytes()
         for path in license_files:
-            payload[f"{prefix}{path.name}"] = path.read_bytes()
+            # PEP 639 requires License-File paths to be reproduced relative
+            # to the .dist-info/licenses/ directory, preserving source-tree
+            # subdirectories such as licenses/<filename>.
+            relative_path = path.relative_to(repo_root).as_posix()
+            payload[f"{prefix}{relative_path}"] = path.read_bytes()
 
         duplicate_paths = sorted(set(names).intersection(payload))
         if duplicate_paths:
@@ -150,7 +154,7 @@ def main() -> int:
             )
 
         license_metadata_paths = [
-            f"licenses/{Path(name).name}" for name in sorted(payload)
+            name[len(prefix):] for name in sorted(payload)
         ]
         metadata_new = update_metadata(metadata_raw, license_metadata_paths)
 

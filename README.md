@@ -23,7 +23,7 @@ These are community-built binary distributions. They are not official upstream r
 |---|---:|---|---|---|
 | [libtorrent](https://github.com/arvidn/libtorrent) | 2.1.3 | `cp315` | `win_amd64` | Built and smoke-tested; release asset pending |
 
-Current verified libtorrent wheel: `libtorrent-2.1.3-cp315-cp315-win_amd64.whl` (9,400,158 bytes). SHA-256: `D5CAABDC4BCBA56F8657A8FA8EECFBADB508A50301BBF1CF6C7BA43687377BC1`.
+Current verified libtorrent wheel: `libtorrent-2.1.3-cp315-cp315-win_amd64.whl` (9,400,004 bytes). SHA-256: `A885AD574215CF8F0F13B94A63C8DBDD769F19E49313180E280CD1F6EC1104DC`.
 
 The libtorrent wheel is built from the original libtorrent 2.1.3 C++ source and its Python bindings. It is not a replacement implementation.
 
@@ -69,7 +69,7 @@ The following details apply to the locally built wheel prepared for the first pa
 | Boost | 1.92.0 |
 | OpenSSL used for linking | 4.1.1 |
 | Wheel filename | `libtorrent-2.1.3-cp315-cp315-win_amd64.whl` |
-| Wheel size | 9,437,858 bytes |
+| Wheel size | 9,400,004 bytes |
 
 The repaired wheel bundles the detected OpenSSL runtime libraries and Microsoft C++ runtime DLL. Windows system libraries and the Python runtime are not bundled.
 

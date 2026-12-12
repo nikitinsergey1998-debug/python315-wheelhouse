@@ -36,6 +36,8 @@ def update_metadata(data: bytes, license_paths: list[str]) -> bytes:
     except UnicodeDecodeError as exc:
         raise SystemExit(f"METADATA is not valid UTF-8: {exc}") from exc
 
+    # Normalize metadata line endings before locating the RFC 822 header/body boundary.
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
     header, separator, body = text.partition("\n\n")
     if not separator:
         raise SystemExit("METADATA does not contain the required header/body separator.")

@@ -111,24 +111,18 @@ The Boost and Python configuration were supplied using `--user-config`, and the 
 The effective B2 target was `stage_module`. The build was run from `bindings/python` with six parallel jobs. The following PowerShell template records the effective B2 invocation; update the paths to match the local checkout and toolchain:
 
 ```powershell
-$sourceRoot = "$HOME\\dev\\libtorrent-2.1.3"
-$boostRoot = "$HOME\\dev\\boost_1_92_0"
+$sourceRoot = "$HOME\dev\libtorrent-2.1.3"
+$boostRoot = "$HOME\dev\boost_1_92_0"
 $pythonConfig = Join-Path $boostRoot "user-config-python315.jam"
-$opensslRoot = "C:\\Program Files\\OpenSSL-Win64"
+$opensslRoot = "C:\Program Files\OpenSSL-Win64"
 
 $env:BOOST_ROOT = $boostRoot
-$env:BOOST_BUILD_PATH = Join-Path $boostRoot "tools\\build"
+$env:BOOST_BUILD_PATH = Join-Path $boostRoot "tools\build"
 $env:PATH = "$boostRoot;$env:PATH"
 
-Push-Location (Join-Path $sourceRoot "bindings\\python")
+Push-Location (Join-Path $sourceRoot "bindings\python")
 try {
-    & (Join-Path $boostRoot "b2.exe") "--user-config=$pythonConfig" -j6 stage_module \\
-        toolset=msvc-14.3 address-model=64 python=3.15 variant=release \\
-        link=shared runtime-link=shared threading=multi \\
-        libtorrent-link=static boost-link=static crypto=openssl \\
-        "openssl-include=$opensslRoot\\include" \\
-        "openssl-lib=$opensslRoot\\lib\\VC\\x64\\MD" \\
-        webtorrent=on dht=on encryption=on extensions=on deprecated-functions=on
+    & (Join-Path $boostRoot "b2.exe") "--user-config=$pythonConfig" -j6 stage_module toolset=msvc-14.3 address-model=64 python=3.15 variant=release link=shared runtime-link=shared threading=multi libtorrent-link=static boost-link=static crypto=openssl "openssl-include=$opensslRoot\include" "openssl-lib=$opensslRoot\lib\VC\x64\MD" webtorrent=on dht=on encryption=on extensions=on deprecated-functions=on
     if ($LASTEXITCODE -ne 0) { throw "B2 build failed: $LASTEXITCODE" }
 }
 finally {

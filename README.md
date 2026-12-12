@@ -21,7 +21,9 @@ These are community-built binary distributions. They are not official upstream r
 
 | Package | Upstream version | Python ABI | Platform | Build status |
 |---|---:|---|---|---|
-| [libtorrent](https://github.com/arvidn/libtorrent) | 2.1.3 | `cp315` | `win_amd64` | Built and smoke-tested; GitHub binary release pending |
+| [libtorrent](https://github.com/arvidn/libtorrent) | 2.1.3 | `cp315` | `win_amd64` | Built and smoke-tested; release asset pending |
+
+Current verified libtorrent wheel: `libtorrent-2.1.3-cp315-cp315-win_amd64.whl` (9,400,158 bytes). SHA-256: `D5CAABDC4BCBA56F8657A8FA8EECFBADB508A50301BBF1CF6C7BA43687377BC1`.
 
 The libtorrent wheel is built from the original libtorrent 2.1.3 C++ source and its Python bindings. It is not a replacement implementation.
 

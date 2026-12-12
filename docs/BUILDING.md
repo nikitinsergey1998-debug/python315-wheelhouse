@@ -186,7 +186,7 @@ The OpenSSL DLLs were taken from:
 
 `C:\Program Files\OpenSSL-Win64\bin`
 
-The Microsoft C++ runtime DLL selected by the dependency inspection was found in Windows System32 and reported file version `14.51.36247.0`. The Visual Studio 2022 x64 redistributable directory also contained an MSVC runtime file at version `14.44.35211.0`.
+The Microsoft C++ runtime DLL was deliberately selected from the Visual Studio 2022 x64 Redistributable directory (`VC\\Redist\\MSVC\\14.44.35112\\x64\\Microsoft.VC143.CRT`) and reported file version `14.44.35211.0`. A newer copy existed in Windows System32, but it was not used in the final wheel.
 
 The raw wheel was inspected with `delvewheel show` and repaired with `delvewheel repair`, using:
 
@@ -211,8 +211,8 @@ This duplication was observed in the validated artifact. It was not removed manu
 | Property | Value |
 |---|---|
 | Wheel | `libtorrent-2.1.3-cp315-cp315-win_amd64.whl` |
-| Size | 9,437,858 bytes |
-| SHA-256 | `04BAABDFA220421BFF1855AF9534FDA8A3A19526DA73E78B60820B6614097D55` |
+| Size | 9,400,158 bytes |
+| SHA-256 | `D5CAABDC4BCBA56F8657A8FA8EECFBADB508A50301BBF1CF6C7BA43687377BC1` |
 
 The wheel was copied to the local wheelhouse and the source and destination SHA-256 hashes were compared successfully.
 

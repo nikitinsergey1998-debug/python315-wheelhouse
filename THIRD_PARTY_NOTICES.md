@@ -52,9 +52,11 @@ OpenSSL 3.0 and later are distributed under Apache License 2.0. The full license
 
 ## Microsoft Visual C++ Runtime
 
-The wheel contains a copy of `msvcp140.dll`, file version `14.44.35211.0`, selected from the Visual Studio 2022 x64 Redistributable directory:
+The wheel contains two vendored copies of `msvcp140.dll` (one beside the extension and one in `libtorrent.libs/`), file version `14.44.35211.0`, selected from the Visual Studio 2022 x64 Redistributable directory. The filename was preserved using delvewheel's `--no-mangle msvcp140.dll` option. Both copies were verified byte-for-byte against the source Redistributable DLL; SHA-256:
 
 `VC\\Redist\\MSVC\\14.44.35112\\x64\\Microsoft.VC143.CRT`
+
+`0F885B509A685D2BBFA652FED26B5FB31D88FBDAB0A978C641D1C7B8AA460AA9`
 
 Microsoft states that unmodified files from the Visual Studio `VC\\redist` folder may be copied and distributed with a program, subject to the Visual Studio License Terms and applicable exclusions. Redistribution of individual runtime binaries is limited to users with an appropriately licensed Visual Studio installation. The DLL must not be modified.
 

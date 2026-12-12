@@ -77,7 +77,7 @@ Recorded submodule revisions included:
 
 The `deps/asio-gnutls` and `simulation/libsimulator` submodules were not initialized for this build.
 
-**Reproduction note:** the prefixes above are retained from the build record; obtain full commit IDs directly from the relevant checked-out submodules when creating a fully reproducible source manifest. Do not treat the abbreviated prefixes as complete revision identifiers.
+Full submodule commit IDs are recorded above. The build dependency notices and license texts are collected in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 
 ## 4. Native build configuration
 

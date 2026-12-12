@@ -270,3 +270,24 @@ For the release candidate, include:
 Preferred final packaging is to embed these files in `.dist-info/licenses/`, update `METADATA` with `License-File` entries, and regenerate `RECORD`. Repacking changes the wheel checksum and requires a new SHA-256 in the release notes. If the wheel is not repacked, attach a companion license archive to the GitHub Release and link it prominently from the release description.
 
 The Microsoft runtime copy is recorded as byte-identical to the original Visual Studio 2022 x64 Redistributable file. This technical verification does not itself establish that the publisher holds the required Visual Studio redistribution entitlement; confirm that before publication.
+
+## 10. Embed license materials in the final wheel
+
+The repository includes a standard-library-only packaging tool:
+
+`tools/embed_wheel_licenses.py`
+
+Run it from the repository root against the original wheel:
+
+```powershell
+pymanager exec -V:3.15 tools/embed_wheel_licenses.py "$HOME\Downloads\libtorrent-2.1.3-cp315-cp315-win_amd64.whl"
+```
+
+The script leaves the original wheel unchanged and writes a new wheel to `dist-licensed/`. It:
+
+- copies `THIRD_PARTY_NOTICES.md` and every file under `licenses/` into the wheel's `.dist-info/licenses/` directory;
+- adds PEP 639 `License-File` metadata entries and sets `Metadata-Version: 2.4` when required;
+- regenerates every hash and size in `.dist-info/RECORD`;
+- checks the resulting ZIP archive and prints the new file size and SHA-256.
+
+Install the newly generated wheel into a fresh CPython 3.15 virtual environment and repeat the import/session smoke tests before replacing the draft release asset. The release description, README, and checksum must all be updated to the new wheel's SHA-256.

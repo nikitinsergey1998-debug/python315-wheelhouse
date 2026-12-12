@@ -71,16 +71,26 @@ These are targeted smoke tests, not a complete upstream test-suite run.
 - [Build record](../docs/BUILDING.md) — source revisions, toolchain, configuration, DLL repair, and test results.
 - [Third-party notices and license texts](../THIRD_PARTY_NOTICES.md) — pinned dependency revisions, license texts, MPL source locations, OpenSSL, and Microsoft runtime redistribution reference.
 
-### Licensing
+### Licensing and redistribution
 
-This is an independently built binary distribution and is not an official upstream libtorrent release. The license terms and required notices for libtorrent and all bundled third-party runtime components must be reviewed before publishing the binary asset. Refer to the upstream projects and their included license/notice files.
+This is an independently built binary distribution and is not an official upstream libtorrent release.
+
+The corrected component inventory and full license texts are in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) and the `licenses/` directory. These materials identify the BSD, Boost, Mark Adler, Orson Peters, MPL, MIT, and Apache notices relevant to the recorded build.
+
+**Do not publish the current wheel as a standalone asset yet.** Its recorded build predates embedding the notice files into `.dist-info/licenses/`. Before publication, either rebuild/repackage the wheel with the license files and regenerate `RECORD`, or attach a companion archive containing `THIRD_PARTY_NOTICES.md` and all applicable files from `licenses/`. If the wheel is repackaged, update the SHA-256 below and replace the old release asset.
+
+For MPL 2.0 components, recipients must be told how to obtain the corresponding source code form by reasonable means in a timely manner. The exact libdatachannel and libjuice source commits are linked in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). The current source record does not document local modifications to those components; publish any such modifications if they exist.
+
+The wheel contains an unmodified `msvcp140.dll` copied from the Visual Studio 2022 x64 Redistributable folder. Microsoft's redistribution permission is subject to a valid Visual Studio license and its terms. Confirm that the publisher's specific license covers this distribution scenario before publishing.
 
 ---
 
 **Publication checklist**
 
-- [ ] Review [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md), including MPL source availability and the applicable Microsoft Visual Studio redistribution entitlement.
-- [ ] Attach `libtorrent-2.1.3-cp315-cp315-win_amd64.whl` to the GitHub Release.
-- [ ] Confirm the uploaded asset filename and size.
-- [ ] Verify the uploaded asset SHA-256 matches the value above.
-- [ ] Publish the release after the checks are complete.
+- [ ] Verify that the actual wheel contents still match the component inventory.
+- [ ] Embed the full notices and license texts in `.dist-info/licenses/`, or attach a companion `libtorrent-2.1.3-third-party-notices.zip`.
+- [ ] Verify that both MPL source links resolve to the exact pinned source revisions and that no local MPL modifications are omitted.
+- [ ] Confirm the publisher holds the required Visual Studio license for redistributing the unmodified `msvcp140.dll`.
+- [ ] Attach the final wheel and companion license archive to the GitHub Release.
+- [ ] Confirm the final wheel filename, size, and SHA-256; update this file and README if the wheel changes.
+- [ ] Publish only after all checks above are complete.

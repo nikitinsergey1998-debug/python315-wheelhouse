@@ -108,7 +108,37 @@ The OpenSSL include and library directories were explicitly supplied to B2:
 
 The Boost and Python configuration were supplied using `--user-config`, and the build was run with six parallel jobs.
 
-The effective B2 target was `stage_module`. The produced native module was:
+The effective B2 target was `stage_module`. The build was run from `bindings/python` with six parallel jobs. The following PowerShell template records the effective B2 invocation; update the paths to match the local checkout and toolchain:
+
+```powershell
+$sourceRoot = "$HOME\\dev\\libtorrent-2.1.3"
+$boostRoot = "$HOME\\dev\\boost_1_92_0"
+$pythonConfig = Join-Path $boostRoot "user-config-python315.jam"
+$opensslRoot = "C:\\Program Files\\OpenSSL-Win64"
+
+$env:BOOST_ROOT = $boostRoot
+$env:BOOST_BUILD_PATH = Join-Path $boostRoot "tools\\build"
+$env:PATH = "$boostRoot;$env:PATH"
+
+Push-Location (Join-Path $sourceRoot "bindings\\python")
+try {
+    & (Join-Path $boostRoot "b2.exe") "--user-config=$pythonConfig" -j6 stage_module \\
+        toolset=msvc-14.3 address-model=64 python=3.15 variant=release \\
+        link=shared runtime-link=shared threading=multi \\
+        libtorrent-link=static boost-link=static crypto=openssl \\
+        "openssl-include=$opensslRoot\\include" \\
+        "openssl-lib=$opensslRoot\\lib\\VC\\x64\\MD" \\
+        webtorrent=on dht=on encryption=on extensions=on deprecated-functions=on
+    if ($LASTEXITCODE -ne 0) { throw "B2 build failed: $LASTEXITCODE" }
+}
+finally {
+    Pop-Location
+}
+```
+
+The `user-config-python315.jam` file must describe the local CPython 3.15 executable, headers, and import library. The Boost.Python library for the same Python ABI, architecture, and MSVC toolset must already be available. The OpenSSL include and library paths must point to a compatible x64 installation.
+
+The produced native module was:
 
 `bindings/python/libtorrent.pyd`
 

@@ -66,9 +66,10 @@ These are targeted smoke tests, not a complete upstream test-suite run.
 - Compatibility has not been tested across a broad matrix of Windows installations.
 - A clean-checkout, fully automated rebuild of every native dependency is not yet documented end to end.
 
-### Build documentation
+### Build documentation and third-party notices
 
-See [docs/BUILDING.md](../docs/BUILDING.md) for the recorded source revision, toolchain, build configuration, dependency handling, wheel repair process, and verification details.
+- [Build record](../docs/BUILDING.md) — source revisions, toolchain, configuration, DLL repair, and test results.
+- [Third-party notices and license texts](../THIRD_PARTY_NOTICES.md) — pinned dependency revisions, license texts, MPL source locations, OpenSSL, and Microsoft runtime redistribution reference.
 
 ### Licensing
 
@@ -78,7 +79,7 @@ This is an independently built binary distribution and is not an official upstre
 
 **Publication checklist**
 
-- [ ] Confirm the bundled dependency licenses and redistribution terms.
+- [ ] Review [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md), including MPL source availability and the applicable Microsoft Visual Studio redistribution entitlement.
 - [ ] Attach `libtorrent-2.1.3-cp315-cp315-win_amd64.whl` to the GitHub Release.
 - [ ] Confirm the uploaded asset filename and size.
 - [ ] Verify the uploaded asset SHA-256 matches the value above.

@@ -88,7 +88,7 @@ The repository contains the license texts and this notice, but the current wheel
 - every applicable file under `licenses/`, including the complete upstream libtorrent license;
 - the exact MPL source links above.
 
-A stronger final packaging step is to embed the same notice and license files inside the wheel's `.dist-info/licenses/` directory and regenerate its `RECORD`. Any such change produces a new wheel SHA-256; update the release notes and replace the old asset rather than continuing to advertise the old checksum.
+The preferred final packaging step is to embed the same notice and license files inside the wheel's `.dist-info/licenses/` directory and regenerate its `RECORD`. The repository includes [tools/embed_wheel_licenses.py](tools/embed_wheel_licenses.py) to do this without changing the original wheel. Any such change produces a new wheel SHA-256; update the release notes and replace the old asset rather than continuing to advertise the old checksum.
 
 ## 7. Scope and disclaimer
 

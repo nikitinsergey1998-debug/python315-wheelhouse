@@ -97,7 +97,13 @@ def main() -> int:
     if not notices_path.is_file() or not licenses_dir.is_dir():
         raise SystemExit(f"Expected THIRD_PARTY_NOTICES.md and licenses/ under {repo_root}")
 
-    license_files = sorted(p for p in licenses_dir.iterdir() if p.is_file())
+    # The complete upstream aggregate LICENSE is retained in the source repository.
+    # The wheel carries its applicable component notices separately; this avoids
+    # duplicating platform-specific source-tree notices that are not runtime components.
+    license_files = sorted(
+        p for p in licenses_dir.iterdir()
+        if p.is_file() and p.name != "UPSTREAM-LICENSE-libtorrent.txt"
+    )
     if not license_files:
         raise SystemExit(f"No license text files found in {licenses_dir}")
 

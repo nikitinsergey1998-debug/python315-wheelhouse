@@ -198,7 +198,7 @@ The raw wheel was inspected with `delvewheel show` and repaired with `delvewheel
 Example command shape (replace paths for the local machine; the MSVC Redistributable directory is included explicitly and `msvcp140.dll` is excluded from name mangling):
 
 ```powershell
-delvewheel repair --add-path "C:\Program Files\OpenSSL-Win64\bin" --namespace-pkg libtorrent -w <repaired-wheel-directory> <raw-wheel>
+delvewheel repair --add-path "<VC-Redist-x64>;<OpenSSL-bin>" --namespace-pkg libtorrent --no-mangle msvcp140.dll -w <repaired-wheel-directory> <raw-wheel>
 ```
 
 ### Namespace-package warning

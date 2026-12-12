@@ -94,8 +94,13 @@ The repository will grow as additional packages are added. The intended structur
 ```text
 python315-wheelhouse/
 ├── README.md
+├── THIRD_PARTY_NOTICES.md
 ├── docs/
 │   └── BUILDING.md
+├── licenses/
+│   └── component license texts and upstream notices
+├── tools/
+│   └── embed_wheel_licenses.py
 └── releases/
     └── package-specific build notes and checksums
 ```

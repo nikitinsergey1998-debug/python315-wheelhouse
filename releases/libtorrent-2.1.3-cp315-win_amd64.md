@@ -22,8 +22,8 @@ The extension was built from the upstream libtorrent source tag `v2.1.3` (commit
 | Python | CPython 3.15 |
 | ABI | `cp315` |
 | Platform | Windows x86-64 |
-| File size | 9,122,531 bytes |
-| SHA-256 | `21BDB1D73624C7D9E3ADD612E349B01F0ABD3251FC3858BB8B496AAEA8A166F0` |
+| File size | 9,122,142 bytes |
+| SHA-256 | `715DB20488464477EB55E2429A11259E41F74E2E4EE6186751A3412E0B388ABC` |
 
 ### Included runtime dependencies
 

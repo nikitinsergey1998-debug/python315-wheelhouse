@@ -256,3 +256,17 @@ The following should not be inferred from the smoke tests above:
 ---
 
 This document records the actual build and tests performed for this wheel. Update it when the build process, toolchain, dependencies, or verification coverage changes.
+
+## 9. License materials required for distribution
+
+The original wheel was created before the corrected license inventory was completed. The build record does not establish that the wheel contains the applicable license texts in its `.dist-info/licenses/` directory. Do not distribute the wheel without accompanying license materials.
+
+For the release candidate, include:
+
+- `THIRD_PARTY_NOTICES.md`;
+- all applicable files under `licenses/`, including the complete upstream libtorrent `LICENSE`, the separate Mark Adler puff notice, and the Orson Peters Ed25519 notice;
+- the pinned MPL source links and source-retrieval instructions.
+
+Preferred final packaging is to embed these files in `.dist-info/licenses/`, update `METADATA` with `License-File` entries, and regenerate `RECORD`. Repacking changes the wheel checksum and requires a new SHA-256 in the release notes. If the wheel is not repacked, attach a companion license archive to the GitHub Release and link it prominently from the release description.
+
+The Microsoft runtime copy is recorded as byte-identical to the original Visual Studio 2022 x64 Redistributable file. This technical verification does not itself establish that the publisher holds the required Visual Studio redistribution entitlement; confirm that before publication.

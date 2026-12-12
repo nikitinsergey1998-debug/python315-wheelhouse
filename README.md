@@ -29,7 +29,7 @@ The libtorrent wheel is built from the original libtorrent 2.1.3 C++ source and 
 
 ## Installing a wheel
 
-Download the wheel matching your interpreter and platform from the relevant [GitHub Release](../../releases), then install it with pip:
+Download the wheel matching your interpreter and platform from the relevant [GitHub Releases](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases), then install it with pip:
 
 ```powershell
 python -m pip install .\package-version-cp315-cp315-win_amd64.whl
@@ -104,7 +104,7 @@ Binary wheels are distributed through GitHub Releases rather than committed dire
 
 ## Third-party components and licensing
 
-Each package and bundled dependency remains subject to its respective upstream license and applicable notice requirements. Package-specific licensing information and required notices must be reviewed and included before publication.
+Each package and bundled dependency remains subject to its respective upstream license and applicable notice requirements. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the pinned dependency revisions, license texts, source-code links, OpenSSL notice, and Microsoft Visual C++ Runtime redistribution reference.
 
 Project names and trademarks are used only to identify the corresponding software. This repository is independently maintained and is not affiliated with or endorsed by the upstream projects.
 

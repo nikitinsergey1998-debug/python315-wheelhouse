@@ -22,8 +22,8 @@ The extension was built from the upstream libtorrent source tag `v2.1.3` (commit
 | Python | CPython 3.15 |
 | ABI | `cp315` |
 | Platform | Windows x86-64 |
-| File size | 9,400,158 bytes |
-| SHA-256 | `D5CAABDC4BCBA56F8657A8FA8EECFBADB508A50301BBF1CF6C7BA43687377BC1` |
+| File size | 9,400,004 bytes |
+| SHA-256 | `A885AD574215CF8F0F13B94A63C8DBDD769F19E49313180E280CD1F6EC1104DC` |
 
 ### Included runtime dependencies
 
@@ -31,7 +31,7 @@ The wheel bundles the detected non-system DLL dependencies. The Microsoft C++ ru
 
 - OpenSSL crypto runtime.
 - OpenSSL SSL runtime.
-- Microsoft Visual C++ runtime (`msvcp140`).
+- Microsoft Visual C++ runtime (`msvcp140.dll`), preserved under its original filename and verified byte-for-byte against the Visual Studio Redistributable file.
 
 Windows system libraries and the CPython runtime are not bundled.
 

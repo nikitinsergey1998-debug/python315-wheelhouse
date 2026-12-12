@@ -88,7 +88,7 @@ The wheel contains an unmodified `msvcp140.dll` copied from the Visual Studio 20
 **Publication checklist**
 
 - [ ] Verify that the actual wheel contents still match the component inventory.
-- [ ] Embed the full notices and license texts in `.dist-info/licenses/`, or attach a companion `libtorrent-2.1.3-third-party-notices.zip`.
+- [ ] Run [`tools/embed_wheel_licenses.py`](../tools/embed_wheel_licenses.py) to embed the full notices and license texts in `.dist-info/licenses/`, or attach a companion `libtorrent-2.1.3-third-party-notices.zip`.
 - [ ] Verify that both MPL source links resolve to the exact pinned source revisions and that no local MPL modifications are omitted.
 - [ ] Confirm the publisher holds the required Visual Studio license for redistributing the unmodified `msvcp140.dll`.
 - [ ] Attach the final wheel and companion license archive to the GitHub Release.

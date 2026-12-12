@@ -257,7 +257,7 @@ The following should not be inferred from the smoke tests above:
 
 This document records the actual build and tests performed for this wheel. Update it when the build process, toolchain, dependencies, or verification coverage changes.
 
-## 9. License materials required for distribution
+## 10. License materials required for distribution
 
 The original wheel was created before the corrected license inventory was completed. The build record does not establish that the wheel contains the applicable license texts in its `.dist-info/licenses/` directory. Do not distribute the wheel without accompanying license materials.
 
@@ -271,7 +271,7 @@ Preferred final packaging is to embed these files in `.dist-info/licenses/`, upd
 
 The Microsoft runtime copy is recorded as byte-identical to the original Visual Studio 2022 x64 Redistributable file. This technical verification does not itself establish that the publisher holds the required Visual Studio redistribution entitlement; confirm that before publication.
 
-## 10. Embed license materials in the final wheel
+## 11. Embed license materials in the final wheel
 
 The repository includes a standard-library-only packaging tool:
 

@@ -22,12 +22,12 @@ The extension was built from the upstream libtorrent source tag `v2.1.3` (commit
 | Python | CPython 3.15 |
 | ABI | `cp315` |
 | Platform | Windows x86-64 |
-| File size | 9,437,858 bytes |
-| SHA-256 | `04BAABDFA220421BFF1855AF9534FDA8A3A19526DA73E78B60820B6614097D55` |
+| File size | 9,400,158 bytes |
+| SHA-256 | `D5CAABDC4BCBA56F8657A8FA8EECFBADB508A50301BBF1CF6C7BA43687377BC1` |
 
 ### Included runtime dependencies
 
-The wheel bundles the detected non-system DLL dependencies:
+The wheel bundles the detected non-system DLL dependencies. The Microsoft C++ runtime DLL was selected from the Visual Studio 2022 x64 Redistributable (`14.44.35211.0`), rather than the newer copy in Windows System32:
 
 - OpenSSL crypto runtime.
 - OpenSSL SSL runtime.

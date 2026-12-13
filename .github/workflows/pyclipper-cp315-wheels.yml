@@ -90,7 +90,8 @@ jobs:
       - name: Prepare offline Linux i686 build dependencies
         if: matrix.name == 'linux-i686'
         run: |
-          python -m pip download --only-binary=:all: --dest build-deps setuptools wheel setuptools_scm cython
+          python -m pip download --only-binary=:all: --dest build-deps setuptools wheel setuptools_scm
+          python -m pip download --no-binary=cython --no-deps --dest build-deps cython
 
       - name: Build wheels
         if: matrix.name != 'linux-i686'
@@ -104,7 +105,9 @@ jobs:
         env:
           CIBW_ARCHS: ${{ matrix.archs }}
           CIBW_BUILD_FRONTEND: "build; args: --no-isolation"
-          CIBW_BEFORE_BUILD_LINUX: "python -m pip install --no-index --find-links=build-deps setuptools wheel setuptools_scm cython"
+          CIBW_BEFORE_BUILD_LINUX: >-
+            python -m pip install --no-index --find-links=build-deps setuptools wheel setuptools_scm &&
+            python -m pip install --no-index --find-links=build-deps --no-build-isolation cython
 
       - name: Upload wheel artifacts
         uses: actions/upload-artifact@v4

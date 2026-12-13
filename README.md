@@ -38,7 +38,7 @@ See [the LZ4 build and verification record](releases/lz4-4.4.5-cp315-windows.md)
 
 ## Additional CPython 3.15 wheel candidates
 
-Nine additional wheel files have passed archive-level CRC and RECORD hash/size checks, and their wheel tags match the local CPython 3.15 Windows x64 environment. They are documented in [the additional wheelhouse catalog](docs/WHEELHOUSE_CPYTHON315_WIN_AMD64.md), including SHA-256 values and package-specific licensing notes. These additional assets have not yet been published as a GitHub Release; clean-environment dependency resolution, installation/import checks, and runtime tests remain pending.
+Nine additional wheel files passed archive CRC and RECORD checks, CPython 3.15 tag validation, dependency resolution, temporary-environment installation, nine imports, and nine basic functional smoke tests. `pip check` reported no broken requirements. The llama.cpp Vulkan backend also initialized and detected the test host's RTX 3050. These assets are documented in [the additional wheelhouse catalog](docs/WHEELHOUSE_CPYTHON315_WIN_AMD64.md), including SHA-256 values, test scope, and licensing notes. The binary assets themselves have not yet been uploaded to their separate GitHub Release.
 
 ## Installing a wheel
 

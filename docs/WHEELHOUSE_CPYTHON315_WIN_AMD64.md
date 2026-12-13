@@ -36,6 +36,13 @@ C3AF95BEA573BEE598F2B2D2536AB8A0C6D167D795E4769997988A68BF06996A  holehe-1.61-py
 545B087838430CF3F5687CDB36DF125571D2F862AA876F7B45D9E606F9AF143E  sgmllib3k-1.0.0-py3-none-any.whl
 ```
 
+## Package-specific license clarifications
+
+- **PyClipper 1.4.0:** the Python/Cython wrapper is MIT-licensed, but embedded Clipper 6.4.2 core is under Boost Software License 1.0. Do not describe the package as MIT-only. The BSL-1.0 text is available at [licenses/BSL-1.0-Boost.txt](../licenses/BSL-1.0-Boost.txt).
+- **LZ4 4.4.5:** python-lz4 binding code is BSD-3-Clause; bundled LZ4 C library is BSD-2-Clause. See [the separate BSD-2-Clause notice](../licenses/BSD-2-Clause-LZ4.txt).
+- **sgmllib3k 1.0.0:** PyPI metadata says BSD License, but Debian's source copyright record assigns PSF-2 to all upstream files. This catalog follows PSF-2 conservatively and flags the discrepancy; see [the Debian copyright record](https://metadata.ftp-master.debian.org/changelogs/main/s/sgmllib3k/sgmllib3k_1.0.0-5_copyright).
+- **feedgen 1.0.0:** upstream expressly offers a choice of its FreeBSD-style BSD license or LGPL-3.0-or-later; both notices are retained in the wheel.
+
 ## Package-specific notes
 
 ### llama_cpp_python 0.3.38
@@ -57,6 +64,10 @@ The wheel does not contain a license file. Although the wheel metadata and PyPI 
 
 PyPI project: https://pypi.org/project/sgmllib3k/1.0.0/  
 Debian copyright record: https://metadata.ftp-master.debian.org/changelogs/main/s/sgmllib3k/sgmllib3k_1.0.0-5_copyright
+
+## License audit status
+
+The package-level license review and unresolved redistribution items are tracked in [LICENSE_AUDIT.md](LICENSE_AUDIT.md). Open items include libtorrent MPL source snapshots and Microsoft runtime redistribution permission, the complete bundled-binary inventory for the mirrored llama-cpp-python Vulkan wheel, the transitive Rust crate license inventory for outlines-core, and the sgmllib3k metadata discrepancy.
 
 ## Verification performed
 

@@ -1,0 +1,128 @@
+# Python 3.15 Windows wheel builder for python-lz4.
+# Copy to: .github/workflows/lz4-cp315-windows-wheels.yml
+# Run from GitHub Actions -> lz4 Python 3.15 Windows wheels -> Run workflow.
+# For a tagged release, create: lz4-4.4.5-cp315 (version must exist on PyPI).
+
+name: lz4 Python 3.15 Windows wheels
+
+on:
+  workflow_dispatch:
+    inputs:
+      lz4_version:
+        description: "python-lz4 version to build from its PyPI source distribution"
+        required: true
+        default: "4.4.5"
+        type: string
+  push:
+    tags:
+      - "lz4-*-cp315"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Windows ${{ matrix.label }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: x64 + x86
+            id: x64-x86
+            runner: windows-latest
+            archs: "AMD64 x86"
+          - label: ARM64
+            id: arm64
+            runner: windows-11-arm
+            archs: "ARM64"
+
+    steps:
+      - name: Select LZ4 version
+        id: version
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.lz4_version }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/lz4-*-cp315 ]]; then
+            VERSION="${GITHUB_REF_NAME#lz4-}"
+            VERSION="${VERSION%-cp315}"
+          else
+            VERSION="${INPUT_VERSION:-4.4.5}"
+          fi
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([a-zA-Z0-9.-]*)?$ ]]; then
+            echo "Invalid LZ4 version: $VERSION" >&2
+            exit 1
+          fi
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Building python-lz4 $VERSION"
+
+      - name: Set up build Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Download the source distribution
+        shell: bash
+        env:
+          LZ4_VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip download "lz4==${LZ4_VERSION}" --no-binary=:all: --no-deps --dest sdist
+          ls -lh sdist
+          test "$(find sdist -maxdepth 1 -name 'lz4-*.tar.gz' | wc -l)" -eq 1
+
+      - name: Install cibuildwheel
+        run: python -m pip install "cibuildwheel==4.4.0"
+
+      - name: Build CPython 3.15 wheels
+        shell: bash
+        env:
+          CIBW_BUILD: "cp315-* cp315t-*"
+          CIBW_ARCHS_WINDOWS: ${{ matrix.archs }}
+          CIBW_ENABLE: "cpython-prerelease"
+          CIBW_TEST_REQUIRES: "pytest"
+          CIBW_TEST_COMMAND: >-
+            python -c "import os, lz4, lz4.frame, lz4.block;
+            data = os.urandom(4096) + b'python-3.15-lz4-test-' * 10000;
+            framed = lz4.frame.compress(data);
+            assert lz4.frame.decompress(framed) == data;
+            blocked = lz4.block.compress(data, store_size=True);
+            assert lz4.block.decompress(blocked) == data;
+            print('PASS:', lz4.__version__, 'frame + block')"
+        run: |
+          python -m cibuildwheel --output-dir wheelhouse sdist/*.tar.gz
+          echo "Built wheels:"
+          ls -lh wheelhouse
+          test -n "$(find wheelhouse -maxdepth 1 -name '*.whl' -print -quit)"
+
+      - name: Upload wheel artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: lz4-cp315-${{ matrix.id }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Publish GitHub Release assets
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/lz4-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download all wheel artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: lz4-cp315-*
+          merge-multiple: true
+          path: wheelhouse
+
+      - name: List release files
+        run: ls -lh wheelhouse
+
+      - name: Attach wheels to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: wheelhouse/*.whl

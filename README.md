@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/wheelhouse-banner.svg" alt="Python 3.15 Wheelhouse — reproducible builds and verifiable releases" width="100%"></p>
+
 # Python 3.15 Wheelhouse
 
 <p align="center">

@@ -4,7 +4,7 @@ A curated collection of native Windows x64 wheels built and tested for CPython 3
 
 This repository documents package builds, binary artifacts, bundled dependencies, compatibility details, and verification results. The goal is to make selected Python packages available on CPython 3.15 when suitable upstream wheels are not yet available.
 
-> **Status:** The libtorrent 2.1.3 / CPython 3.15 wheel is published as a GitHub **pre-release**. Its artifact checksum is verified; package and upstream test results are documented below and in [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md).
+> **Status:** The libtorrent 2.1.3 / CPython 3.15 wheel is published as a stable GitHub Release. Its artifact checksum is verified; package and upstream test results are documented below and in [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md).
 
 ## Scope
 
@@ -21,11 +21,15 @@ These are community-built binary distributions. They are not official upstream r
 
 | Package | Upstream version | Python ABI | Platform | Build status |
 |---|---:|---|---|---|
-| [libtorrent](https://github.com/arvidn/libtorrent) | 2.1.3 | `cp315` | `win_amd64` | Published pre-release; 116 default B2 test targets passed |
+| [libtorrent](https://github.com/arvidn/libtorrent) | 2.1.3 | `cp315` | `win_amd64` | Published stable release; 116 default B2 test targets passed |
 
 Current verified libtorrent wheel: `libtorrent-2.1.3-cp315-cp315-win_amd64.whl` (9,122,142 bytes). SHA-256: `715DB20488464477EB55E2429A11259E41F74E2E4EE6186751A3412E0B388ABC`.
 
-The libtorrent wheel is built from the original libtorrent 2.1.3 C++ source and its Python bindings. It is not a replacement implementation. The published license-annotated wheel contains 12 PEP 639 `License-File` entries; its native extension and bundled runtime payload were preserved byte-for-byte during license repackaging. The GitHub Release asset name, size, and SHA-256 match the locally verified wheel. The release is currently marked as a pre-release.
+The libtorrent wheel is built from the original libtorrent 2.1.3 C++ source and its Python bindings. It is not a replacement implementation. The published license-annotated wheel contains 12 PEP 639 `License-File` entries; its native extension and bundled runtime payload were preserved byte-for-byte during license repackaging. The GitHub Release asset name, size, and SHA-256 match the locally verified wheel. GitHub currently reports this as a stable (non-pre-release) release.
+
+## Additional CPython 3.15 wheel candidates
+
+Nine additional wheel files have passed archive-level CRC and RECORD hash/size checks, and their wheel tags match the local CPython 3.15 Windows x64 environment. They are documented in [the additional wheelhouse catalog](docs/WHEELHOUSE_CPYTHON315_WIN_AMD64.md), including SHA-256 values and package-specific licensing notes. These additional assets have not yet been published as a GitHub Release; clean-environment dependency resolution, installation/import checks, and runtime tests remain pending.
 
 ## Installing a wheel
 
@@ -115,7 +119,7 @@ python315-wheelhouse/
     └── package-specific build notes and checksums
 ```
 
-Binary wheels are distributed through GitHub Releases rather than committed directly to the source tree. The libtorrent 2.1.3 wheel is attached to a published GitHub pre-release. Microsoft Visual C++ Runtime redistribution remains subject to the publisher's applicable Visual Studio license; see the release notes and third-party notices.
+Binary wheels are distributed through GitHub Releases rather than committed directly to the source tree. The libtorrent 2.1.3 wheel is attached to a published stable GitHub Release. Microsoft Visual C++ Runtime redistribution remains subject to the publisher's applicable Visual Studio license; see the release notes and third-party notices.
 
 ## Third-party components and licensing
 

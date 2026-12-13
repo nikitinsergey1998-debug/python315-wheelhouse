@@ -78,7 +78,7 @@ See [`docs/TEST_RESULTS.md`](../docs/TEST_RESULTS.md) for detailed scope, output
 - The upstream default test set does not include explicit/opt-in utility targets.
 - Microsoft Visual C++ Runtime redistribution remains subject to the publisher's applicable Visual Studio license; byte-for-byte verification of the DLL does not establish legal entitlement.
 
-### Build documentation and third-party notices### Build documentation and third-party notices
+### Build documentation and third-party notices
 
 - [Build record](../docs/BUILDING.md) — source revisions, toolchain, configuration, DLL repair, and test results.
 - [Third-party notices and license texts](../THIRD_PARTY_NOTICES.md) — pinned dependency revisions, license texts, MPL source locations, OpenSSL, and Microsoft runtime redistribution reference.
@@ -87,7 +87,7 @@ See [`docs/TEST_RESULTS.md`](../docs/TEST_RESULTS.md) for detailed scope, output
 
 The published wheel contains the component notices and license texts under `.dist-info/licenses/`. Its Core Metadata is version 2.4 and includes 12 `License-File` entries. The PEP 639 paths match the archive layout.
 
-Validation performed on this repackaged candidate:
+Validation performed on the published license-annotated wheel:
 
 - ZIP CRC test passed.
 - All 12 declared `License-File` paths exist.

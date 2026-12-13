@@ -96,6 +96,7 @@ A successful import or smoke test does not mean every API or environment has bee
 
 | Resource | Details |
 |---|---|
+| [License (MIT)](LICENSE) | Applies to original project materials authored for this repository; see scope note below |
 | [Full project and package notes](PROJECT_DETAILS.md) | Detailed package descriptions, build records, commands, and verification history |
 | [Test results](docs/TEST_RESULTS.md) | Libtorrent test scope and results |
 | [Wheelhouse catalog](docs/WHEELHOUSE_CPYTHON315_WIN_AMD64.md) | Artifact details, checksums, and licensing notes |
@@ -113,11 +114,13 @@ Found a wheel that fails to install? Know a package that needs CPython 3.15 supp
 
 Include the exact wheel filename, Python version, ABI, operating system, architecture, SHA-256 (if available), and complete error output when reporting a problem.
 
-## Project status and disclaimer
+## License scope, project status, and disclaimer
 
-This is an independent community project. It is not an official CPython release channel and is not affiliated with or endorsed by upstream package maintainers.
+The repository's MIT license applies only to original project materials that are authored for this repository and that the project maintainer has the right to license, such as original documentation, build scripts, and workflow/configuration files, unless a file states otherwise.
 
-Wheels and bundled dependencies remain subject to their respective upstream licenses and redistribution terms. Review package release notes and third-party notices before use. Artifacts are provided "as is", without warranty.
+**The MIT license does not automatically apply to third-party packages, upstream source code, wheel contents, bundled libraries, or runtime components.** Those materials remain subject to their own licenses, copyright notices, and redistribution conditions. Consult [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the relevant package records before redistributing artifacts. The notices file currently documents specific components and should not be treated as a complete license audit of every distribution in the collection.
+
+This is an independent community project. It is not an official CPython release channel and is not affiliated with or endorsed by upstream package maintainers. Artifacts are provided "as is", without warranty.
 
 ---
 

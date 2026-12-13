@@ -4,7 +4,7 @@ A curated collection of native Windows x64 wheels built and tested for CPython 3
 
 This repository documents package builds, binary artifacts, bundled dependencies, compatibility details, and verification results. The goal is to make selected Python packages available on CPython 3.15 when suitable upstream wheels are not yet available.
 
-> **Status:** Active development. Package availability and test coverage vary by release. Check the package-specific release notes before installation.
+> **Status:** The libtorrent 2.1.3 / CPython 3.15 wheel is published as a GitHub **pre-release**. Its artifact checksum is verified; package and upstream test results are documented below and in [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md).
 
 ## Scope
 
@@ -21,11 +21,11 @@ These are community-built binary distributions. They are not official upstream r
 
 | Package | Upstream version | Python ABI | Platform | Build status |
 |---|---:|---|---|---|
-| [libtorrent](https://github.com/arvidn/libtorrent) | 2.1.3 | `cp315` | `win_amd64` | License-annotated wheel candidate prepared; draft asset replacement pending |
+| [libtorrent](https://github.com/arvidn/libtorrent) | 2.1.3 | `cp315` | `win_amd64` | Published pre-release; 116 default B2 test targets passed |
 
 Current verified libtorrent wheel: `libtorrent-2.1.3-cp315-cp315-win_amd64.whl` (9,122,142 bytes). SHA-256: `715DB20488464477EB55E2429A11259E41F74E2E4EE6186751A3412E0B388ABC`.
 
-The libtorrent wheel is built from the original libtorrent 2.1.3 C++ source and its Python bindings. It is not a replacement implementation. The license-annotated candidate adds 12 PEP 639 `License-File` entries and preserves the native extension and DLL payload. The existing GitHub draft asset is still the earlier unannotated wheel and must be replaced before publication.
+The libtorrent wheel is built from the original libtorrent 2.1.3 C++ source and its Python bindings. It is not a replacement implementation. The published license-annotated wheel contains 12 PEP 639 `License-File` entries; its native extension and bundled runtime payload were preserved byte-for-byte during license repackaging. The GitHub Release asset name, size, and SHA-256 match the locally verified wheel. The release is currently marked as a pre-release.
 
 ## Installing a wheel
 
@@ -75,18 +75,28 @@ The repaired wheel bundles the detected OpenSSL runtime libraries and Microsoft 
 
 ### Verification performed
 
-The installed wheel was tested in a separate CPython 3.15 virtual environment:
+The published license-annotated wheel was installed in an isolated CPython 3.15 virtual environment and passed these package-level checks:
 
-- Native extension import and version check (`2.1.3.0`).
-- Import with the OpenSSL installation directory removed from `PATH`.
+- Offline installation from the local wheel.
+- Native extension import; runtime version reported as `2.1.3.0`.
 - Session creation, pause, and resume.
-- Magnet URI parsing and generation.
-- DHT enable/disable through session settings, allowing for asynchronous startup.
-- Session state serialization and restoration.
+- Magnet URI parsing.
+- DHT startup and real `get_peers` request/reply activity (peer-count success was not asserted).
 - `pip check` reported no broken requirements.
+- ZIP CRC, all 12 PEP 639 license paths, and all 26 `RECORD` entries (hashes and sizes) validated.
 
-These checks were run on the original binary before license repackaging; the native extension and DLL payloads were preserved unchanged. The repackaged wheel passed ZIP CRC, PEP 639 metadata/path, and full `RECORD` hash/size validation, but has not yet been imported on Windows after repackaging. These checks are not a complete upstream test-suite run. WebTorrent/WebRTC connectivity and full transfer interoperability have not yet been verified.
+The upstream libtorrent test tree was also built and run on Windows x64 with WebTorrent, DHT, encryption, extensions, and OpenSSL enabled. The default B2 test set reported **116/116 test targets passed**, with **0 test errors** and **B2 exit code 0**. This is the default test set selected by B2; opt-in/explicit utility targets are not included in that count. Detailed results and scope limitations are in [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md).
 
+Additional integration checks using the installed wheel:
+
+- A local TCP peer-to-peer transfer completed for a 2 MiB payload; the received file's SHA-256 matched the source.
+- The external WebSocket tracker `wss://tracker.openwebtorrent.com` returned successful announce replies for v1 and v2 announces; it returned zero peers during that check.
+- A two-session local-network WebTorrent/RTC transfer completed for a 2 MiB payload with a matching SHA-256. Peer connection alerts identified the connection as RTC. This confirms a local-network RTC path, not public-Internet NAT traversal.
+- Upstream `test_rtc`, `test_webtorrent_transfer`, and `test_tracker` passed. The upstream WebTorrent transfer test uses a local signaling stand-in; it does not itself validate external WebSocket tracker signaling.
+
+**UPnP test environment note:** Windows interface enumeration selected loopback on the first attempt. For the test run only, `test/test_upnp.cpp` was temporarily adjusted to exclude loopback and require an interface with a gateway; `test_upnp` then passed. The original upstream test source was restored afterwards. This was a test-harness-only adjustment and is not part of the wheel or production libtorrent code.
+
+## Repository layout
 ## Repository layout
 
 The repository will grow as additional packages are added. The intended structure is:

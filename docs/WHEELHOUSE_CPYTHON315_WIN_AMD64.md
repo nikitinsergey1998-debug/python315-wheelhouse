@@ -10,7 +10,7 @@ These nine files are candidates for a separate GitHub Release. Their SHA-256 val
 
 | Distribution | Wheel tag | Size (bytes) | License metadata | License text in wheel |
 |---|---|---:|---|---|
-| chess 1.11.2 | py3-none-any | 147,915 | GPL-3.0+ | Yes |
+| chess 1.11.2 | py3-none-any | 147,915 | GPL-3.0-or-later | Yes |
 | diskcache 5.6.3 | py3-none-any | 45,550 | Apache 2.0 | Yes, at `.dist-info/LICENSE` |
 | feedgen 1.0.0 | py2-none-any; py3-none-any | 49,025 | BSD and LGPLv3+ | Yes, both notices |
 | holehe 1.61 | py3-none-any | 126,052 | GPL-3.0 (PyPI project metadata and upstream repository) | No; accompanying text added at `licenses/GPL-3.0-holehe.txt` |
@@ -18,7 +18,7 @@ These nine files are candidates for a separate GitHub Release. Their SHA-256 val
 | llama_cpp_python 0.3.38 | py3-none-win_amd64 | 45,233,844 | MIT | Yes |
 | outlines_core 0.2.14 | cp315-cp315-win_amd64 | 2,148,557 | Apache-2.0 | Yes |
 | pybcj 1.0.8 | cp315-cp315-win_amd64 | 25,066 | LGPL-2.1-or-later | Yes |
-| sgmllib3k 1.0.0 | py3-none-any | 6,116 | PSF-2 (Debian copyright record; PyPI metadata is stale/inconsistent) | No; accompanying PSF-2 text added at `licenses/PSF-2.0-sgmllib3k.txt` |
+| sgmllib3k 1.0.0 | py3-none-any | 6,116 | PSF-2 (Debian source copyright record; PyPI metadata/classifier says BSD License) | No; PSF-2 text supplied separately; discrepancy flagged |
 
 The already-published `libtorrent 2.1.3` wheel is maintained in its own release and is not duplicated in this additional-assets release.
 

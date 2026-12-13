@@ -251,4 +251,4 @@ The artifacts are provided "as is", without warranty of any kind. Review the rel
 
 ## Contributing
 
-Compatibility reports, reproducibility improvements, build documentation, and well-supported package proposals are welcome. When reporting an issue, include the exact Python version, architecture, wheel filename, and relevant error output.
+Compatibility reports, reproducibility improvements, build documentation, and well-supported package proposals are welcome. Please read the [contribution guidelines](CONTRIBUTING.md) before opening a pull request. For installation or runtime problems, use the [wheel compatibility issue form](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/issues/new?template=wheel-compatibility.yml) and include the exact Python version, ABI, architecture, wheel filename, SHA-256, and relevant error output.

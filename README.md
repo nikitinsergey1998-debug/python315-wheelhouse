@@ -35,6 +35,66 @@ The table lists the eleven package distributions currently tracked by this wheel
 | [pybcj](https://pypi.org/project/pybcj/) | 1.0.8 | `cp315-cp315-win_amd64` | Native BCJ encode/decode round-trip passed; release asset pending |
 | [sgmllib3k](https://pypi.org/project/sgmllib3k/) | 1.0.0 | `py3-none-any` | SGML parser smoke test passed; release asset pending |
 
+## What the nine additional packages do
+
+These descriptions explain the purpose of each additional distribution and the kinds of Python projects in which it can be useful.
+
+### 1. [chess 1.11.2 — python-chess](https://python-chess.readthedocs.io/en/stable/)
+
+A Python library for working with chess positions and games. It generates and validates legal moves, updates board state, detects game outcomes, and reads or writes PGN game records. It also provides interfaces for chess-engine communication through UCI and XBoard, opening-book access, endgame tablebases, and several chess variants.
+
+**Typical use:** chess engines, move-analysis tools, PGN databases, training applications, and chess game viewers.
+
+### 2. [diskcache 5.6.3](https://grantjenks.com/docs/diskcache/)
+
+A persistent, disk-backed cache for Python. It stores key-value data beyond the lifetime of a process, using SQLite and the filesystem rather than keeping the entire cache only in RAM. The package provides cache interfaces including `Cache` and `FanoutCache`, with support for concurrent application workloads.
+
+**Typical use:** caching expensive computations, API responses, downloaded metadata, and intermediate results in scripts or services.
+
+### 3. [feedgen 1.0.0](https://feedgen.kiesow.be/)
+
+A feed-generation library for creating RSS and Atom web feeds programmatically. It lets an application define feed metadata, add entries, set links and publication information, and serialize the result into a feed document. It also supports extensions, including podcast-related feed elements.
+
+**Typical use:** publishing feeds for blogs, news aggregators, podcasts, changelogs, and automated content pipelines.
+
+### 4. [holehe 1.61](https://github.com/megadose/holehe)
+
+An OSINT utility that checks whether an email address appears to be registered with supported online services. It queries service-specific registration or account-recovery flows and reports the results in a structured form. Responses may be affected by service changes, rate limits, privacy protections, or network errors; a result is not definitive proof of account ownership.
+
+**Typical use:** authorized digital-footprint checks and investigations where the email address may legitimately be examined. Use only with a lawful basis and respect the terms and privacy rules of the services queried.
+
+### 5. [inflate64 1.0.4](https://inflate64.readthedocs.io/en/latest/)
+
+A native Python extension that implements the Enhanced Deflate / Deflate64 compression format. It exposes `Deflater` and `Inflater` classes for compressing and decompressing data encoded with this format. It is distinct from ordinary zlib/Deflate and is useful when working with archives or data streams that specifically use Deflate64.
+
+**Typical use:** archive readers, extraction utilities, and applications that need to process Deflate64-compressed content.
+
+### 6. [llama-cpp-python 0.3.38](https://llama-cpp-python.readthedocs.io/en/stable/)
+
+Python bindings for the native `llama.cpp` inference engine. They provide low- and high-level interfaces for loading compatible local language models, generating text, creating embeddings, and integrating inference into Python applications. The upstream project also provides an optional OpenAI-compatible HTTP server, function-calling interfaces, and multimodal capabilities where supported by the selected model and backend.
+
+**Wheel note:** the Windows x64 wheel in this collection is the upstream Vulkan-enabled binary mirrored from the project's release; it is not built by this repository. On the test machine its Vulkan backend initialized and detected an NVIDIA RTX 3050. A model was not loaded and end-to-end inference was not tested.
+
+**Typical use:** local LLM applications, offline text generation, embeddings, and local inference services.
+
+### 7. [outlines-core 0.2.14](https://docs.rs/outlines-core/0.2.14/outlines_core/)
+
+The native core component of Outlines' constrained-generation tooling. It can derive regular expressions from supported parts of a JSON Schema and combine a regex with a model vocabulary to build state-machine structures used to guide token generation. This helps applications constrain generated output to a desired structure, such as JSON matching a schema.
+
+**Typical use:** structured LLM output, schema-constrained JSON generation, and token-level decoding constraints.
+
+### 8. [pybcj 1.0.8](https://github.com/miurahr/pybcj)
+
+Python bindings for BCJ (Branch-Call-Jump) filters used in compression pipelines. A BCJ filter transforms relative branch and call addresses in executable machine code so that repeated instruction patterns become easier for a compressor such as LZMA to identify. It is a preprocessing filter, not a standalone general-purpose archive format or replacement for the compressor.
+
+**Typical use:** 7-Zip-style compression workflows and tools that process executable binaries before LZMA compression.
+
+### 9. [sgmllib3k 1.0.0](https://pypi.org/project/sgmllib3k/)
+
+A Python 3 port of the historical `sgmllib` standard-library module that was removed from Python 3. It provides the legacy `SGMLParser`-style interface for processing SGML-like markup and the subset of tag/entity syntax historically used by HTML-oriented applications. It is not a full general-purpose SGML parser.
+
+**Maintenance note:** this is a compatibility package for older code. Its upstream port is described by downstream package records as a quick, unmaintained port, so it is best treated as a legacy dependency rather than a first choice for new parsing projects.
+
 Wheel tags are shown as published in each wheel filename. `any` denotes a platform-independent wheel; `win_amd64` denotes Windows x86-64. The nine additional files have also passed archive CRC and RECORD checks, dependency resolution, clean-environment installation, and import checks. See the [complete catalog, SHA-256 values, licensing notes, and test scope](docs/WHEELHOUSE_CPYTHON315_WIN_AMD64.md).
 
 Current verified libtorrent wheel: `libtorrent-2.1.3-cp315-cp315-win_amd64.whl` (9,122,142 bytes). SHA-256: `715DB20488464477EB55E2429A11259E41F74E2E4EE6186751A3412E0B388ABC`.

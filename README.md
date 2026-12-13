@@ -1,10 +1,35 @@
 # Python 3.15 Wheelhouse
 
-A curated collection of Python wheels for CPython 3.15, including native Windows x64 extensions and platform-independent packages.
+**Community-maintained CPython 3.15 wheels, build records, checksums, and verification results.**
 
-This repository documents package builds, binary artifacts, bundled dependencies, compatibility details, and verification results. The goal is to make selected Python packages available on CPython 3.15 when suitable upstream wheels are not yet available.
+This project collects and publishes Python wheels for CPython 3.15, including native extensions and platform-independent packages. It focuses on packages whose CPython 3.15 wheels are unavailable or difficult to obtain from upstream.
 
-> **Status:** The libtorrent 2.1.3 / CPython 3.15 wheel is published as a stable GitHub Release. Its artifact checksum is verified; package and upstream test results are documented below and in [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md).
+[**Browse downloadable wheels**](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases) · [Build records](releases/) · [Test results](docs/TEST_RESULTS.md) · [Report a problem](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/issues)
+
+> **Current snapshot — 2026-12-13:** 12 package distributions are tracked in the catalog, with 38 wheel files attached across four published GitHub Releases. The inventory below distinguishes locally tested artifacts, CI-produced artifacts, and upstream binaries mirrored without modification.
+
+## Start here
+
+1. Open [GitHub Releases](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases).
+2. Choose the wheel matching your Python version, ABI, operating system, and CPU architecture.
+3. Download the wheel and, where supplied, verify its SHA-256 checksum against the release manifest.
+4. Install the local file, for example:
+
+   ```powershell
+   py -3.15 -m pip install .\package-version-cp315-cp315-win_amd64.whl
+   ```
+
+A standard `cp315` wheel is for the regular CPython 3.15 build. A `cp315t` wheel targets the free-threaded CPython build. These are different ABIs and are not interchangeable. Always check the complete wheel tag before installing.
+
+## What this project provides
+
+- CPython 3.15 wheels for selected native and pure-Python packages.
+- Build workflows and package-specific build notes.
+- Platform and ABI information for each artifact.
+- SHA-256 manifests for published release assets.
+- Installation checks and functional smoke-test records, with limitations stated explicitly.
+
+**This is an independent community project.** It is not an official release channel for CPython or the upstream package maintainers. A successful build or smoke test does not imply exhaustive testing of every API or environment. See the package-specific records before using an artifact in production.
 
 ## Scope
 

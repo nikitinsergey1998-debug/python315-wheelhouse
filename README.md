@@ -19,21 +19,21 @@ Locally built wheels are community-maintained distributions. Any upstream binary
 
 ## Package inventory
 
-The table lists the eleven package distributions currently tracked by this wheelhouse. The nine additional wheel files have been verified locally; their binary assets are **not yet attached to a published GitHub Release**. Their download status is therefore marked explicitly below.
+The table lists the eleven package distributions currently tracked by this wheelhouse. The nine additional wheel files are published as assets in the [CPython 3.15 Windows x64 Additional Wheels release](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases/tag/python315-wheelhouse-2026.12.13).
 
 | Package | Version | Wheel tag | Artifact and verification status |
 |---|---:|---|---|
 | [libtorrent](https://github.com/arvidn/libtorrent) | 2.1.3 | `cp315-cp315-win_amd64` | Published stable release; native wheel verified; 116 default B2 test targets passed |
 | [lz4](https://github.com/python-lz4/python-lz4) | 4.4.5 | `cp315-cp315-win_amd64`, `cp315t-cp315t-win_amd64` (plus win32 and ARM64 assets) | Published stable release; CPython 3.15 x64 frame round-trip passed |
-| [chess](https://pypi.org/project/chess/) | 1.11.2 | `py3-none-any` | Locally installed; legal chess moves and board-state smoke test passed; release asset pending |
-| [diskcache](https://pypi.org/project/diskcache/) | 5.6.3 | `py3-none-any` | Locally installed; cache write/read/close smoke test passed; release asset pending |
-| [feedgen](https://pypi.org/project/feedgen/) | 1.0.0 | `py2.py3-none-any` | Locally installed; Atom XML generation and parsing passed; release asset pending |
-| [holehe](https://pypi.org/project/holehe/) | 1.61 | `py3-none-any` | Package import passed; no live account-enumeration requests performed; release asset pending |
-| [inflate64](https://pypi.org/project/inflate64/) | 1.0.4 | `cp315-cp315-win_amd64` | Native compression/decompression round-trip passed; release asset pending |
-| [llama-cpp-python](https://pypi.org/project/llama-cpp-python/) | 0.3.38 | `py3-none-win_amd64` | Upstream Vulkan-enabled Windows wheel mirrored; backend initialized and detected RTX 3050; no model inference test; release asset pending |
-| [outlines-core](https://pypi.org/project/outlines-core/) | 0.2.14 | `cp315-cp315-win_amd64` | Native extension loaded; JSON Schema-to-regex smoke test passed; release asset pending |
-| [pybcj](https://pypi.org/project/pybcj/) | 1.0.8 | `cp315-cp315-win_amd64` | Native BCJ encode/decode round-trip passed; release asset pending |
-| [sgmllib3k](https://pypi.org/project/sgmllib3k/) | 1.0.0 | `py3-none-any` | SGML parser smoke test passed; release asset pending |
+| [chess](https://pypi.org/project/chess/) | 1.11.2 | `py3-none-any` | [Download wheel](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases/download/python315-wheelhouse-2026.12.13/chess-1.11.2-py3-none-any.whl); functional smoke test passed |
+| [diskcache](https://pypi.org/project/diskcache/) | 5.6.3 | `py3-none-any` | [Download wheel](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases/download/python315-wheelhouse-2026.12.13/diskcache-5.6.3-py3-none-any.whl); functional smoke test passed |
+| [feedgen](https://pypi.org/project/feedgen/) | 1.0.0 | `py2.py3-none-any` | [Download wheel](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases/download/python315-wheelhouse-2026.12.13/feedgen-1.0.0-py2.py3-none-any.whl); Atom feed smoke test passed |
+| [holehe](https://pypi.org/project/holehe/) | 1.61 | `py3-none-any` | [Download wheel](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases/download/python315-wheelhouse-2026.12.13/holehe-1.61-py3-none-any.whl); import passed; no live account checks performed |
+| [inflate64](https://pypi.org/project/inflate64/) | 1.0.4 | `cp315-cp315-win_amd64` | [Download wheel](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases/download/python315-wheelhouse-2026.12.13/inflate64-1.0.4-cp315-cp315-win_amd64.whl); native round-trip passed |
+| [llama-cpp-python](https://pypi.org/project/llama-cpp-python/) | 0.3.38 | `py3-none-win_amd64` | [Download wheel](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases/download/python315-wheelhouse-2026.12.13/llama_cpp_python-0.3.38-py3-none-win_amd64.whl); upstream Vulkan wheel mirrored; backend detected RTX 3050; inference not tested |
+| [outlines-core](https://pypi.org/project/outlines-core/) | 0.2.14 | `cp315-cp315-win_amd64` | [Download wheel](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases/download/python315-wheelhouse-2026.12.13/outlines_core-0.2.14-cp315-cp315-win_amd64.whl); native extension and schema-to-regex test passed |
+| [pybcj](https://pypi.org/project/pybcj/) | 1.0.8 | `cp315-cp315-win_amd64` | [Download wheel](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases/download/python315-wheelhouse-2026.12.13/pybcj-1.0.8-cp315-cp315-win_amd64.whl); native BCJ round-trip passed |
+| [sgmllib3k](https://pypi.org/project/sgmllib3k/) | 1.0.0 | `py3-none-any` | [Download wheel](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases/download/python315-wheelhouse-2026.12.13/sgmllib3k-1.0.0-py3-none-any.whl); SGML parser smoke test passed |
 
 ## What the nine additional packages do
 
@@ -111,7 +111,7 @@ See [the LZ4 build and verification record](releases/lz4-4.4.5-cp315-windows.md)
 
 ## Additional CPython 3.15 wheel release
 
-Nine additional wheel files passed archive CRC and RECORD checks, CPython 3.15 tag validation, dependency resolution, temporary-environment installation, nine imports, and nine basic functional smoke tests. `pip check` reported no broken requirements. The llama.cpp Vulkan backend also initialized and detected the test host's RTX 3050. These assets are documented in [the additional wheelhouse catalog](docs/WHEELHOUSE_CPYTHON315_WIN_AMD64.md), including SHA-256 values, test scope, and licensing notes. The binary assets themselves have not yet been uploaded to their separate GitHub Release.
+Nine additional wheel files are published in the [CPython 3.15 Windows x64 Additional Wheels release](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases/tag/python315-wheelhouse-2026.12.13). They passed archive CRC and RECORD checks, CPython 3.15 tag validation, dependency resolution, temporary-environment installation, nine imports, and nine basic functional smoke tests. `pip check` reported no broken requirements. The llama.cpp Vulkan backend also initialized and detected the test host's RTX 3050. See [the additional wheelhouse catalog](docs/WHEELHOUSE_CPYTHON315_WIN_AMD64.md) for SHA-256 values, test scope, and licensing notes.
 Checksum file: [SHA256SUMS for the additional CPython 3.15 Windows x64 wheels](releases/SHA256SUMS-python315-win_amd64.txt).
 
 

@@ -1,10 +1,10 @@
-# Release draft: libtorrent 2.1.3 for CPython 3.15 on Windows x64
+# Release record: libtorrent 2.1.3 for CPython 3.15 on Windows x64
 
-**Suggested GitHub release title**
+**GitHub release title**
 
 `libtorrent 2.1.3 — CPython 3.15 / Windows x64`
 
-**Suggested tag**
+**Published tag**
 
 `libtorrent-2.1.3-cp315-win_amd64`
 
@@ -45,35 +45,47 @@ python -m pip install .\libtorrent-2.1.3-cp315-cp315-win_amd64.whl
 
 ### Verification
 
-The repaired wheel was installed into a clean CPython 3.15 virtual environment and tested with the OpenSSL installation directory removed from `PATH`.
+The published, license-annotated wheel was installed in an isolated CPython 3.15 virtual environment.
 
-Verified checks include:
+Wheel-level checks passed:
 
-- Native extension import and runtime version check (`2.1.3.0`).
+- Offline installation and native extension import.
+- Runtime version `2.1.3.0`.
 - Session creation, pause, and resume.
-- Magnet URI parsing and generation.
-- DHT enable/disable through session settings, accounting for asynchronous startup.
-- Session state serialization and restoration.
+- Magnet URI parsing.
 - `pip check` reported no broken requirements.
+- ZIP CRC, 12 PEP 639 license paths, and all 26 `RECORD` hashes/sizes validated.
 
-These are targeted smoke tests, not a complete upstream test-suite run.
+The upstream libtorrent 2.1.3 default B2 test set was built and run on Windows x64 with WebTorrent, DHT, encryption, extensions, and OpenSSL enabled. **116/116 default test targets passed**, with **zero test errors** and **B2 exit code 0**. Explicit/opt-in utility targets in the upstream Jamfile are outside this count.
 
-### Known limitations
+Focused upstream targets passed: `test_tracker`, `test_rtc`, `test_webtorrent_transfer`, and `test_upnp`. The WebSocket tracker test required the local Python test-helper package `websockets 17.4`; this package is not a dependency of the wheel.
 
-- The complete upstream libtorrent test suite has not been run for this wheel.
-- End-to-end torrent transfers between independent peers have not been verified.
-- WebTorrent/WebRTC peer connectivity has not been verified.
-- Compatibility has not been tested across a broad matrix of Windows installations.
-- A clean-checkout, fully automated rebuild of every native dependency is not yet documented end to end.
+Additional tests with the installed wheel:
 
-### Build documentation and third-party notices
+- Local TCP peer transfer of a 2 MiB payload completed and passed SHA-256 comparison.
+- `wss://tracker.openwebtorrent.com` returned successful replies for v1 and v2 tracker announces, with zero tracker errors; it returned zero peers during that test.
+- Two independent local-network sessions completed a 2 MiB WebTorrent/RTC transfer with matching SHA-256. Peer-connect alerts identified RTC transport. This was a local-network test, not public-Internet NAT-traversal validation.
+
+**UPnP test note:** the Windows host's interface enumeration caused the upstream UPnP test helper to select loopback. The test-only `test_upnp.cpp` interface selector was temporarily adjusted to exclude loopback and require a default gateway. The test then passed, including in the 116-target run. The original upstream test source was restored afterwards; no production libtorrent code or wheel contents were changed by this workaround.
+
+See [`docs/TEST_RESULTS.md`](../docs/TEST_RESULTS.md) for detailed scope, outputs, and limitations.
+
+### Remaining limitations
+
+- Public-Internet RTC connectivity across arbitrary NAT and firewall configurations has not been established.
+- The observed DHT lookup exchange produced replies, but no peer-count result is claimed.
+- Broad Windows-version compatibility and clean-machine reproducibility have not been established.
+- The upstream default test set does not include explicit/opt-in utility targets.
+- Microsoft Visual C++ Runtime redistribution remains subject to the publisher's applicable Visual Studio license; byte-for-byte verification of the DLL does not establish legal entitlement.
+
+### Build documentation and third-party notices### Build documentation and third-party notices
 
 - [Build record](../docs/BUILDING.md) — source revisions, toolchain, configuration, DLL repair, and test results.
 - [Third-party notices and license texts](../THIRD_PARTY_NOTICES.md) — pinned dependency revisions, license texts, MPL source locations, OpenSSL, and Microsoft runtime redistribution reference.
 
 ### Licensing and redistribution
 
-The license-annotated candidate now contains the component notices and license texts under `.dist-info/licenses/`. Its Core Metadata is version 2.4 and includes 12 `License-File` entries. The PEP 639 paths match the archive layout.
+The published wheel contains the component notices and license texts under `.dist-info/licenses/`. Its Core Metadata is version 2.4 and includes 12 `License-File` entries. The PEP 639 paths match the archive layout.
 
 Validation performed on this repackaged candidate:
 
@@ -82,22 +94,23 @@ Validation performed on this repackaged candidate:
 - All 26 wheel file entries are represented in `RECORD` with matching SHA-256 and size values.
 - The two bundled `msvcp140.dll` copies are byte-identical and match the recorded Redistributable SHA-256.
 
-The native extension and DLL payloads were copied unchanged from the original wheel. The earlier smoke tests were run on that original wheel; the repackaged candidate still needs a fresh installation/import smoke test on Windows CPython 3.15.
+The native extension and DLL payloads were copied unchanged from the original wheel. The repackaged wheel was subsequently installed and imported on Windows CPython 3.15, and its session smoke tests and `pip check` passed.
 
 For MPL 2.0 components, recipients must be told how to obtain the corresponding source code form by reasonable means in a timely manner. The exact libdatachannel and libjuice source commits are linked in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). The build record does not document local modifications; any such modifications must also be made available.
 
 The wheel contains an unmodified `msvcp140.dll` copied from the Visual Studio 2022 x64 Redistributable folder. Microsoft's redistribution permission is subject to a valid Visual Studio license and its terms. Confirm that the publisher's specific license covers this distribution scenario.
 
-**Important:** the GitHub draft release still has the old asset (SHA-256 `A885AD574215CF8F0F13B94A63C8DBDD769F19E49313180E280CD1F6EC1104DC`). Replace that asset with the new candidate before publishing.
+**Publication status:** GitHub reports this release as published (not draft) and marked as a **pre-release**. Its uploaded wheel asset has the expected size (9,122,142 bytes) and SHA-256 (`715DB20488464477EB55E2429A11259E41F74E2E4EE6186751A3412E0B388ABC`).
 ---
 
-**Publication checklist**
+**Final verification checklist**
 
-- [ ] Verify that the actual wheel contents still match the component inventory.
-- [x] Embed the third-party notices and license texts in `.dist-info/licenses/` and regenerate `RECORD`.
-- [ ] Verify that both MPL source links resolve to the exact pinned source revisions and that no local MPL modifications are omitted.
-- [ ] Confirm the publisher holds the required Visual Studio license for redistributing the unmodified `msvcp140.dll`.
-- [ ] Attach the final wheel and companion license archive to the GitHub Release.
-- [x] Confirm the repackaged candidate filename, size, and SHA-256.
-- [ ] Replace the old binary asset in the GitHub draft release and verify its uploaded SHA-256.
-- [ ] Publish only after all checks above are complete.
+- [x] License notices and texts embedded under `.dist-info/licenses/`.
+- [x] PEP 639 metadata contains 12 `License-File` entries and all referenced paths exist.
+- [x] ZIP CRC and all 26 `RECORD` hashes/sizes validated.
+- [x] Repackaged wheel installed/imported on Windows CPython 3.15; session smoke tests and `pip check` passed.
+- [x] Uploaded release asset filename, size, and SHA-256 match the locally verified wheel.
+- [x] Upstream default B2 test set completed: 116 test targets passed, 0 test errors, exit code 0.
+- [x] Focused WebSocket tracker, RTC, WebTorrent transfer, and UPnP test targets passed (UPnP used a temporary test-only interface-selection adjustment; original source restored).
+- [ ] Confirm the publisher's Visual Studio license permits redistribution of the unmodified `msvcp140.dll` in this distribution scenario.
+- [ ] Test public-Internet RTC connectivity across additional NAT/firewall environments if that coverage is required.

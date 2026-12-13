@@ -1,0 +1,151 @@
+name: Build PyClipper wheels
+
+on:
+  push:
+    branches: [master, main]
+    tags: ["v*"]
+
+  pull_request:
+
+  workflow_dispatch:
+    inputs:
+      pyclipper_version:
+        description: "PyClipper source tag or ref"
+        required: true
+        default: "1.4.0"
+        type: string
+
+      build:
+        description: "cibuildwheel selector (for example: cp315-* cp315t-*)"
+        required: true
+        default: "cp315-* cp315t-*"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYCLIPPER_VERSION: ${{ inputs.pyclipper_version || '1.4.0' }}
+  CIBW_BUILD: ${{ inputs.build || 'cp315-* cp315t-*' }}
+  CIBW_BUILD_VERBOSITY: "1"
+  CIBW_TEST_COMMAND: >-
+    python -c "import pyclipper as p; subject=[(0,0),(10,0),(10,10),(0,10)];
+    pc=p.Pyclipper(); pc.AddPath(subject,p.PT_SUBJECT,True);
+    result=pc.Execute(p.CT_UNION,p.PFT_NONZERO,p.PFT_NONZERO);
+    assert len(result)==1 and round(abs(p.Area(result[0])))==100;
+    print('PyClipper geometry test OK')"
+
+jobs:
+  build_wheels:
+    name: Wheels / ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows-x64-x86
+            os: windows-latest
+            archs: "AMD64 x86"
+
+          - name: windows-arm64
+            os: windows-11-arm
+            archs: "ARM64"
+
+          - name: linux-x86_64-i686
+            os: ubuntu-latest
+            archs: "x86_64 i686"
+
+          - name: linux-aarch64
+            os: ubuntu-24.04-arm
+            archs: "aarch64"
+
+          - name: macos-intel
+            os: macos-15-intel
+            archs: "x86_64"
+
+          - name: macos-arm64
+            os: macos-15
+            archs: "arm64"
+
+    steps:
+      - name: Checkout PyClipper source
+        uses: actions/checkout@v6
+        with:
+          repository: fonttools/pyclipper
+          ref: ${{ inputs.pyclipper_version || '1.4.0' }}
+          persist-credentials: false
+
+      - name: Build wheels
+        uses: pypa/cibuildwheel@v4.4.0
+        env:
+          CIBW_ARCHS: ${{ matrix.archs }}
+
+      - name: Upload wheel artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: pyclipper-wheels-${{ matrix.name }}
+          path: ./wheelhouse/*.whl
+          if-no-files-found: error
+          retention-days: 30
+
+  build_sdist:
+    name: Source distribution
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout PyClipper source
+        uses: actions/checkout@v6
+        with:
+          repository: fonttools/pyclipper
+          ref: ${{ inputs.pyclipper_version || '1.4.0' }}
+          persist-credentials: false
+
+      - name: Install build tools
+        run: |
+          python -m pip install --upgrade pip build
+
+      - name: Build source distribution
+        run: |
+          python -m build --sdist
+
+      - name: Upload source distribution
+        uses: actions/upload-artifact@v4
+        with:
+          name: pyclipper-sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: GitHub Release
+    needs: [build_wheels, build_sdist]
+    if: startsWith(github.ref, 'refs/tags/v')
+
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: pyclipper-*
+          path: dist
+          merge-multiple: true
+
+      - name: Generate SHA256 checksums
+        shell: bash
+        run: |
+          cd dist
+          sha256sum *.whl *.tar.gz > SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

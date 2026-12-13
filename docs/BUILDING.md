@@ -4,7 +4,7 @@ This document records the build that produced:
 
 `libtorrent-2.1.3-cp315-cp315-win_amd64.whl`
 
-It distinguishes verified build facts from steps that still need a fully automated, clean-machine reproduction. It is a build record, not a claim that the complete upstream test suite has passed.
+It records the toolchain, native build configuration, wheel packaging, runtime checks, and upstream C++ test run. Test results are reported with their exact scope; they do not imply clean-machine reproducibility or public-Internet NAT-traversal coverage.
 
 ## 1. Build target
 
@@ -212,40 +212,97 @@ This duplication was observed in the validated artifact. It was not removed manu
 | Property | Value |
 |---|---|
 | Wheel | `libtorrent-2.1.3-cp315-cp315-win_amd64.whl` |
-| Size | 9,400,004 bytes |
-| SHA-256 | `A885AD574215CF8F0F13B94A63C8DBDD769F19E49313180E280CD1F6EC1104DC` |
+| Size | 9,122,142 bytes |
+| SHA-256 | `715DB20488464477EB55E2429A11259E41F74E2E4EE6186751A3412E0B388ABC` |
 
 The Microsoft runtime DLL in both vendored locations was compared against the original Visual Studio Redistributable file. Its SHA-256 was identical: `0F885B509A685D2BBFA652FED26B5FB31D88FBDAB0A978C641D1C7B8AA460AA9`. The final wheel was installed and smoke-tested in a separate CPython 3.15 virtual environment. The final wheel was then copied to the local wheelhouse and the source and destination SHA-256 hashes were compared successfully.
 
 ## 8. Verification performed
 
-The repaired wheel was installed into a separate CPython 3.15 virtual environment. The test was run with the OpenSSL installation directory removed from the process `PATH`.
+Verification was performed at two distinct levels: against the installed Python wheel and against the upstream native C++ test targets. The two levels are not interchangeable.
 
-Verified checks:
+### 8.1 Installed wheel checks
 
-- Import of the installed native extension.
-- Runtime version reported as `2.1.3.0`.
-- Creation of a libtorrent session.
-- Session pause and resume.
-- Magnet URI parsing and generation.
-- DHT activation after enabling the setting, allowing for asynchronous startup.
-- DHT deactivation after disabling the setting.
-- Session state serialization and restoration.
-- `pip check` reported no broken requirements.
+The license-annotated wheel (9,122,142 bytes; SHA-256 `715DB20488464477EB55E2429A11259E41F74E2E4EE6186751A3412E0B388ABC`) was installed in an isolated CPython 3.15 virtual environment.
 
-A separate pre-packaging test of the native extension also exercised torrent creation, piece hashing, adding a torrent to a session, and Fast Resume parameter serialization/restoration.
+Confirmed:
 
-### Not yet verified
+- Offline installation from the local wheel.
+- Native extension import; runtime version `2.1.3.0`.
+- Session creation, pause, and resume.
+- Magnet URI parsing.
+- DHT startup after enabling the setting; startup is asynchronous.
+- DHT `get_peers` network activity: 58 outgoing requests and 7 reply alerts were observed in one test window. This confirms request/reply activity, not successful retrieval of peer endpoints.
+- `pip check`: no broken requirements found.
+- Wheel archive CRC validation.
+- All 12 PEP 639 `License-File` entries resolve to files inside `.dist-info/licenses/`.
+- All 26 archive entries have matching `RECORD` hashes and sizes.
+- Both bundled `msvcp140.dll` copies match each other and the recorded Visual Studio Redistributable SHA-256.
 
-The following should not be inferred from the smoke tests above:
+### 8.2 Upstream native C++ tests
 
-- A complete run of the upstream libtorrent test suite.
-- Successful end-to-end torrent transfers between independent peers.
-- WebTorrent/WebRTC peer connectivity.
-- Compatibility across Windows versions and clean machines with different system runtime states.
-- Reproducibility of every native dependency build from a clean checkout.
+The upstream test suite was built from the libtorrent v2.1.3 source tree in Windows x64 Debug mode with the following feature settings:
 
-## 9. References
+```text
+toolset=msvc-14.3
+address-model=64
+cxxstd=17
+crypto=openssl
+webtorrent=on
+dht=on
+encryption=on
+extensions=on
+boost-link=static
+deprecated-functions=on
+```
+
+The full default B2 test set was invoked from the `test/` directory without naming an individual test target. Before the final rerun, prior successful `.test` marker files were backed up and only those marker files were removed, forcing B2 to execute the default test set again.
+
+Final result:
+
+| Measure | Result |
+|---|---:|
+| B2 success markers (`**passed**`) | **116** |
+| Test errors reported by the run log | **0** |
+| B2 process exit code | **0** |
+
+This means 116 default B2 test targets passed. It is not a count of individual assertions inside those executables, and it does not include targets declared as explicit/opt-in utilities in the upstream test Jamfile.
+
+Coverage included default targets for tracker handling, magnet parsing, sessions, storage, resume data, SSL, uTP, disk I/O, transfer, DHT, RTC, WebTorrent transfer, UPnP, and other core subsystems.
+
+Focused results:
+
+- `test_tracker`: passed after installing Python helper dependency `websockets 17.4` into the local CPython 3.15 test interpreter. This dependency is for the upstream test server; it is not a runtime dependency of the wheel.
+- `test_rtc`: passed.
+- `test_webtorrent_transfer`: passed. Its upstream test uses an in-process signaling stand-in and validates the RTC transfer path in that test harness.
+- `test_upnp`: passed with the temporary test-only adjustment described below.
+
+### 8.3 Additional installed-wheel integration tests
+
+- **Local TCP transfer:** two independent libtorrent sessions transferred a 2 MiB payload over loopback. The downloaded bytes and SHA-256 matched the source.
+- **External WebSocket tracker:** `wss://tracker.openwebtorrent.com` produced successful tracker replies for v1 and v2 announces, with no tracker errors; the tracker returned zero peers during that run.
+- **Local-network WebTorrent/RTC transfer:** two independent sessions completed a 2 MiB transfer. The downloaded SHA-256 matched the source, and peer-connect alerts identified RTC transport. This test was on the local network; it does not prove public-Internet NAT traversal.
+- **Magnet URI:** parsing of a magnet URI was verified. Magnet generation round-trip is not claimed here.
+
+### 8.4 UPnP test-harness adjustment
+
+On this Windows host, the upstream UPnP test initially selected the loopback address `127.0.0.1` despite an available Ethernet interface. The test-only helper `pick_upnp_interface()` in `test/test_upnp.cpp` was temporarily adjusted to reject loopback and require an interface with a gateway. With that local test-harness adjustment, `test_upnp` passed and was included in the 116-target full run.
+
+The original upstream `test_upnp.cpp` was restored after testing; the adjustment is not present in the final working tree, the built wheel, or production libtorrent sources. This environment-specific workaround should not be represented as an upstream source change.
+
+### 8.5 Remaining limitations
+
+The following are not established by these results:
+
+- Public-Internet WebRTC connectivity through arbitrary NAT/firewall combinations.
+- Successful DHT peer discovery for a specific info-hash; the observed DHT replies were not converted into a claimed peer count.
+- Compatibility across a broad matrix of Windows versions and machines.
+- Fully automated reproduction of every native dependency build from a clean checkout.
+- Execution of every explicit/opt-in utility target in the upstream Jamfile.
+
+The upstream C++ suite was run using Debug test binaries built from the source checkout. It validates the source implementation and configured features; it is not equivalent to running all C++ test executables against the packaged Python wheel.
+
+## 9. References## 9. References
 
 - [libtorrent source repository](https://github.com/arvidn/libtorrent)
 - [libtorrent v2.1.3 release](https://github.com/arvidn/libtorrent/releases/tag/v2.1.3)
@@ -257,21 +314,15 @@ The following should not be inferred from the smoke tests above:
 
 This document records the actual build and tests performed for this wheel. Update it when the build process, toolchain, dependencies, or verification coverage changes.
 
-## 10. License materials required for distribution
+## 10. License materials in the published wheel
 
-The original wheel uploaded to the draft release was created before the corrected license inventory was completed and contains no embedded license directory. A replacement candidate has now been prepared from that original wheel with the applicable component notices and license texts embedded under `.dist-info/licenses/`.
+The published license-annotated candidate contains component notices and license texts under `.dist-info/licenses/`. Its Core Metadata is version 2.4 and contains 12 `License-File` entries. The final candidate's ZIP CRC, license-file paths, and 26 `RECORD` entries were validated.
 
-For the release candidate, include:
+The repository-level [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) and [`licenses/`](../licenses/) directory remain the human-readable license inventory. The exact pinned MPL-covered source revisions and source retrieval locations are documented there.
 
-- `THIRD_PARTY_NOTICES.md`;
-- all applicable files under `licenses/`, including the complete upstream libtorrent `LICENSE`, the separate Mark Adler puff notice, and the Orson Peters Ed25519 notice;
-- the pinned MPL source links and source-retrieval instructions.
+The bundled `msvcp140.dll` was verified byte-for-byte against the recorded Visual Studio 2022 x64 Redistributable file. This byte comparison does not itself establish redistribution entitlement. The publisher must confirm that the applicable Visual Studio license permits redistribution in this scenario. This document is not legal advice.
 
-Preferred final packaging is to embed these files in `.dist-info/licenses/`, update `METADATA` with `License-File` entries, and regenerate `RECORD`. Repacking changes the wheel checksum and requires a new SHA-256 in the release notes. If the wheel is not repacked, attach a companion license archive to the GitHub Release and link it prominently from the release description.
-
-The Microsoft runtime copy is recorded as byte-identical to the original Visual Studio 2022 x64 Redistributable file. This technical verification does not itself establish that the publisher holds the required Visual Studio redistribution entitlement; confirm that before publication.
-
-## 11. Embed license materials in the final wheel
+## 11. Embed license materials in the final wheel## 11. Embed license materials in the final wheel
 
 The repository includes a standard-library-only packaging tool:
 
@@ -290,4 +341,4 @@ The script leaves the original wheel unchanged and writes a new wheel to `dist-l
 - regenerates every hash and size in `.dist-info/RECORD`;
 - checks the resulting ZIP archive and prints the new file size and SHA-256.
 
-Candidate validation completed: ZIP CRC passed, all 12 License-File paths exist, all 26 file entries have correct RECORD hashes and sizes, and the two msvcp140.dll copies match the build-record SHA-256. The original extension and DLL payloads are byte-for-byte preserved. The repackaged candidate has not yet been installed/imported on Windows after repackaging; repeat the import/session smoke tests before treating it as fully runtime-verified. Candidate size: 9,122,142 bytes. Candidate SHA-256: `715DB20488464477EB55E2429A11259E41F74E2E4EE6186751A3412E0B388ABC`. Replace the existing draft asset and update published checksums before release.
+Final validation completed: ZIP CRC passed, all 12 License-File paths exist, all 26 file entries have correct RECORD hashes and sizes, and the two msvcp140.dll copies match the build-record SHA-256. The original extension and DLL payloads are byte-for-byte preserved. The repackaged wheel was installed and imported on Windows with CPython 3.15; session smoke tests and `pip check` passed. The uploaded GitHub Release asset has the same filename, size, and SHA-256 as the locally validated wheel. Size: 9,122,142 bytes. SHA-256: `715DB20488464477EB55E2429A11259E41F74E2E4EE6186751A3412E0B388ABC`.

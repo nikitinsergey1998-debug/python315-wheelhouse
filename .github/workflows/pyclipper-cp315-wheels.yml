@@ -59,9 +59,13 @@ jobs:
             os: windows-11-arm
             archs: "ARM64"
 
-          - name: linux-x86_64-i686
+          - name: linux-x86_64
             os: ubuntu-latest
-            archs: "x86_64 i686"
+            archs: "x86_64"
+
+          - name: linux-i686
+            os: ubuntu-latest
+            archs: "i686"
 
           - name: linux-aarch64
             os: ubuntu-24.04-arm
@@ -83,10 +87,24 @@ jobs:
           ref: ${{ inputs.pyclipper_version || '1.4.0' }}
           persist-credentials: false
 
+      - name: Prepare offline Linux i686 build dependencies
+        if: matrix.name == 'linux-i686'
+        run: |
+          python -m pip download --only-binary=:all: --dest build-deps setuptools wheel setuptools_scm cython
+
       - name: Build wheels
+        if: matrix.name != 'linux-i686'
         uses: pypa/cibuildwheel@v4.4.0
         env:
           CIBW_ARCHS: ${{ matrix.archs }}
+
+      - name: Build Linux i686 wheels without container network access
+        if: matrix.name == 'linux-i686'
+        uses: pypa/cibuildwheel@v4.4.0
+        env:
+          CIBW_ARCHS: ${{ matrix.archs }}
+          CIBW_BUILD_FRONTEND: "build; args: --no-isolation"
+          CIBW_BEFORE_BUILD_LINUX: "python -m pip install --no-index --find-links=build-deps setuptools wheel setuptools_scm cython"
 
       - name: Upload wheel artifacts
         uses: actions/upload-artifact@v4

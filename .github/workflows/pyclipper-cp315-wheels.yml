@@ -32,6 +32,9 @@ env:
   PYCLIPPER_VERSION: ${{ inputs.pyclipper_version || '1.4.0' }}
   CIBW_BUILD: ${{ inputs.build || 'cp315-* cp315t-*' }}
   CIBW_BUILD_VERBOSITY: "1"
+  # GitHub-hosted Linux runners can have transient DNS failures reaching PyPI.
+  PIP_RETRIES: "15"
+  PIP_TIMEOUT: "60"
   CIBW_TEST_COMMAND: >-
     python -c "import pyclipper as p; subject=[(0,0),(10,0),(10,10),(0,10)];
     pc=p.Pyclipper(); pc.AddPath(subject,p.PT_SUBJECT,True);

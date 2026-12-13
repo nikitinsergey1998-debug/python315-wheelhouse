@@ -26,6 +26,8 @@ The llama-cpp-python Vulkan DLL loaded, and the backend detected the host's NVID
 The full inventory, SHA-256 manifest, licensing notes, and limitations are documented here:
 https://github.com/nikitinsergey1998-debug/python315-wheelhouse/blob/main/docs/WHEELHOUSE_CPYTHON315_WIN_AMD64.md
 
+Standalone checksum file: https://github.com/nikitinsergey1998-debug/python315-wheelhouse/blob/main/releases/SHA256SUMS-python315-win_amd64.txt
+
 ## Important licensing notes
 
 - holehe 1.61 is identified as GPL-3.0 by PyPI and its upstream repository. The wheel omits a license file; the corresponding GPL-3.0 text is provided in the repository.

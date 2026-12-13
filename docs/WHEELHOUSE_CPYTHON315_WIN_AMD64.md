@@ -1,6 +1,6 @@
 # CPython 3.15 Wheelhouse — Windows x64
 
-**Status:** archive integrity, CPython 3.15 Windows x64 tag compatibility, clean-environment dependency resolution, installation, import checks, and basic functional smoke tests completed on 2026-12-13. This is not a full upstream test suite or a security audit.
+**Status:** the nine additional wheel assets are published in the [CPython 3.15 Windows x64 Additional Wheels GitHub Release](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases/tag/python315-wheelhouse-2026.12.13). Archive integrity, CPython 3.15 Windows x64 tag compatibility, clean-environment dependency resolution, installation, import checks, and basic functional smoke tests completed on 2026-12-13. This is not a full upstream test suite or a security audit.
 
 This is a community-maintained collection of binary Python distributions. It is not an official release of the upstream projects.
 

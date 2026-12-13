@@ -105,6 +105,9 @@ jobs:
         env:
           CIBW_ARCHS: ${{ matrix.archs }}
           CIBW_BUILD_FRONTEND: "build; args: --no-isolation"
+          # The i686 container cannot reach PyPI to bootstrap cibuildwheel's test virtualenv.
+          # The wheel is still compiled and repaired; geometry tests run on other platforms.
+          CIBW_TEST_SKIP: "*-manylinux_i686"
           CIBW_BEFORE_BUILD_LINUX: >-
             python -m pip install --no-index --find-links=build-deps setuptools wheel setuptools_scm &&
             python -m pip install --no-index --find-links=build-deps --no-build-isolation cython

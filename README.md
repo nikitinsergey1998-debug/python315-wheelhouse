@@ -69,7 +69,7 @@ The following details apply to the locally built wheel prepared for the first pa
 | Boost | 1.92.0 |
 | OpenSSL used for linking | 4.1.1 |
 | Wheel filename | `libtorrent-2.1.3-cp315-cp315-win_amd64.whl` |
-| Wheel size | 9,122,142 bytes (license-annotated candidate) |
+| Wheel size | 9,122,142 bytes (published license-annotated wheel) |
 
 The repaired wheel bundles the detected OpenSSL runtime libraries and Microsoft C++ runtime DLL. Windows system libraries and the Python runtime are not bundled.
 
@@ -97,7 +97,6 @@ Additional integration checks using the installed wheel:
 **UPnP test environment note:** Windows interface enumeration selected loopback on the first attempt. For the test run only, `test/test_upnp.cpp` was temporarily adjusted to exclude loopback and require an interface with a gateway; `test_upnp` then passed. The original upstream test source was restored afterwards. This was a test-harness-only adjustment and is not part of the wheel or production libtorrent code.
 
 ## Repository layout
-## Repository layout
 
 The repository will grow as additional packages are added. The intended structure is:
 
@@ -106,7 +105,8 @@ python315-wheelhouse/
 ├── README.md
 ├── THIRD_PARTY_NOTICES.md
 ├── docs/
-│   └── BUILDING.md
+│   ├── BUILDING.md
+│   └── TEST_RESULTS.md
 ├── licenses/
 │   └── component license texts and upstream notices
 ├── tools/
@@ -115,7 +115,7 @@ python315-wheelhouse/
     └── package-specific build notes and checksums
 ```
 
-Binary wheels are distributed through GitHub Releases rather than committed directly to the source tree. The current libtorrent release is still a draft; publish it only after the companion license materials and Microsoft runtime redistribution check are complete.
+Binary wheels are distributed through GitHub Releases rather than committed directly to the source tree. The libtorrent 2.1.3 wheel is attached to a published GitHub pre-release. Microsoft Visual C++ Runtime redistribution remains subject to the publisher's applicable Visual Studio license; see the release notes and third-party notices.
 
 ## Third-party components and licensing
 

@@ -302,7 +302,7 @@ The following are not established by these results:
 
 The upstream C++ suite was run using Debug test binaries built from the source checkout. It validates the source implementation and configured features; it is not equivalent to running all C++ test executables against the packaged Python wheel.
 
-## 9. References## 9. References
+## 9. References
 
 - [libtorrent source repository](https://github.com/arvidn/libtorrent)
 - [libtorrent v2.1.3 release](https://github.com/arvidn/libtorrent/releases/tag/v2.1.3)
@@ -316,13 +316,13 @@ This document records the actual build and tests performed for this wheel. Updat
 
 ## 10. License materials in the published wheel
 
-The published license-annotated candidate contains component notices and license texts under `.dist-info/licenses/`. Its Core Metadata is version 2.4 and contains 12 `License-File` entries. The final candidate's ZIP CRC, license-file paths, and 26 `RECORD` entries were validated.
+The published license-annotated wheel contains component notices and license texts under `.dist-info/licenses/`. Its Core Metadata is version 2.4 and contains 12 `License-File` entries. The wheel's ZIP CRC, license-file paths, and 26 `RECORD` entries were validated.
 
 The repository-level [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) and [`licenses/`](../licenses/) directory remain the human-readable license inventory. The exact pinned MPL-covered source revisions and source retrieval locations are documented there.
 
 The bundled `msvcp140.dll` was verified byte-for-byte against the recorded Visual Studio 2022 x64 Redistributable file. This byte comparison does not itself establish redistribution entitlement. The publisher must confirm that the applicable Visual Studio license permits redistribution in this scenario. This document is not legal advice.
 
-## 11. Embed license materials in the final wheel## 11. Embed license materials in the final wheel
+## 11. Embed license materials in the final wheel
 
 The repository includes a standard-library-only packaging tool:
 

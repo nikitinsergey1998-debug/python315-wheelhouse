@@ -100,7 +100,7 @@ For MPL 2.0 components, recipients must be told how to obtain the corresponding 
 
 The wheel contains an unmodified `msvcp140.dll` copied from the Visual Studio 2022 x64 Redistributable folder. Microsoft's redistribution permission is subject to a valid Visual Studio license and its terms. Confirm that the publisher's specific license covers this distribution scenario.
 
-**Publication status:** GitHub reports this release as published (not draft) and marked as a **pre-release**. Its uploaded wheel asset has the expected size (9,122,142 bytes) and SHA-256 (`715DB20488464477EB55E2429A11259E41F74E2E4EE6186751A3412E0B388ABC`).
+**Publication status:** GitHub reports this release as published (not draft) and marked as a **stable release (not a pre-release)**. Its uploaded wheel asset has the expected size (9,122,142 bytes) and SHA-256 (`715DB20488464477EB55E2429A11259E41F74E2E4EE6186751A3412E0B388ABC`).
 ---
 
 **Final verification checklist**

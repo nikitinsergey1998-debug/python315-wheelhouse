@@ -1,0 +1,13 @@
+# SHA-256 digests reported by GitHub Actions for PyClipper 1.4.0 artifacts
+# These are artifact ZIP digests, NOT checksums of individual wheel files.
+# Workflow run: https://github.com/nikitinsergey1998-debug/python315-wheelhouse/actions/runs/49157523102
+# Artifacts expire: 2027-01-12
+
+921ce67a9b2c986b0e57cb1055d2393fd8cc33c22fe29473eac4ee57e974cf3f  pyclipper-wheels-windows-x64-x86.zip
+24efabcc2f0d2f19b9e5b969da6de84c12540b8fd96f22198460a5fa8c9b8b98  pyclipper-wheels-windows-arm64.zip
+8cbf0565b085a628c3d6de422ff0d59b9e96a17dd646caa33801e9273440a75f  pyclipper-wheels-linux-x86_64.zip
+c6142829f885e6f150a2413dfb2459682a2c6fc6a803ee0ff4d7eca3fd9c8ad  pyclipper-wheels-linux-i686.zip
+8d83f6d5ad7998b4f03f4b122ff71bcc33b681ccb7892bf8b2cd1afc18000141  pyclipper-wheels-linux-aarch64.zip
+b8bf626d81a584de0524150a46f3f73e584021356ee458bfa0827f8ac777a132  pyclipper-wheels-macos-intel.zip
+84679745808faed61a6a809ab1f45ded76aeda42b4a39118b95eff64f6414a77  pyclipper-wheels-macos-arm64.zip
+42f58c4d75cb78d2e2d29eb1eeb872c247897f2c63cd0b30fdd8981eb47a60e5  pyclipper-sdist.zip

@@ -101,7 +101,7 @@ A successful import or smoke test does not mean every API or environment has bee
 | [Test results](docs/TEST_RESULTS.md) | Libtorrent test scope and results |
 | [Wheelhouse catalog](docs/WHEELHOUSE_CPYTHON315_WIN_AMD64.md) | Artifact details, checksums, and licensing notes |
 | [Contribution guide](CONTRIBUTING.md) | How to report issues and contribute |
-| [Third-party notices](THIRD_PARTY_NOTICES.md) | Upstream components, licenses, and notices |
+| [Third-party notices](THIRD_PARTY_NOTICES.md) | Upstream components, licenses, and notices |\n| [License audit](docs/LICENSE_AUDIT.md) | Package-by-package license review and open compliance checks |
 | [GitHub Actions](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/actions) | Build workflows and CI artifacts |
 | [Releases](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases) | Published wheels and release notes |
 

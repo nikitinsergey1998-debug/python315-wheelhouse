@@ -1,6 +1,6 @@
 # CPython 3.15 Wheelhouse — Windows x64
 
-**Status:** archive-level verification completed on 2026-12-13. Dependency resolution, clean-environment installation, import tests, runtime tests, and security review are not claimed by this document.
+**Status:** archive integrity, CPython 3.15 Windows x64 tag compatibility, clean-environment dependency resolution, installation, import checks, and basic functional smoke tests completed on 2026-12-13. This is not a full upstream test suite or a security audit.
 
 This is a community-maintained collection of binary Python distributions. It is not an official release of the upstream projects.
 
@@ -18,7 +18,7 @@ These nine files are candidates for a separate GitHub Release. Their SHA-256 val
 | llama_cpp_python 0.3.38 | py3-none-win_amd64 | 45,233,844 | MIT | Yes |
 | outlines_core 0.2.14 | cp315-cp315-win_amd64 | 2,148,557 | Apache-2.0 | Yes |
 | pybcj 1.0.8 | cp315-cp315-win_amd64 | 25,066 | LGPL-2.1-or-later | Yes |
-| sgmllib3k 1.0.0 | py3-none-any | 6,116 | PyPI metadata says BSD License | No |
+| sgmllib3k 1.0.0 | py3-none-any | 6,116 | PSF-2 (Debian copyright record; PyPI metadata is stale/inconsistent) | No; accompanying PSF-2 text added at `licenses/PSF-2.0-sgmllib3k.txt` |
 
 The already-published `libtorrent 2.1.3` wheel is maintained in its own release and is not duplicated in this additional-assets release.
 
@@ -53,26 +53,59 @@ Upstream source: https://github.com/megadose/holehe
 
 ### sgmllib3k 1.0.0
 
-The wheel metadata and PyPI project page report BSD License, but the wheel has no bundled license file. Some downstream package records classify the project as PSF-2.0 while others retain BSD. This catalog preserves the PyPI metadata claim and flags the classification discrepancy; it does not independently resolve the underlying licensing question.
+The wheel does not contain a license file. Although the wheel metadata and PyPI page say `BSD License`, Debian's source copyright record identifies the package files as derived from Python Software Foundation code and assigns `PSF-2`. This catalog follows the source copyright record and includes that text separately at `licenses/PSF-2.0-sgmllib3k.txt`. The inconsistent PyPI metadata is noted so users are not misled.
 
 PyPI project: https://pypi.org/project/sgmllib3k/1.0.0/  
-Fedora package record: https://packages.fedoraproject.org/pkgs/python-sgmllib3k/python3-sgmllib3k/
+Debian copyright record: https://metadata.ftp-master.debian.org/changelogs/main/s/sgmllib3k/sgmllib3k_1.0.0-5_copyright
 
-## Archive-level checks performed
+## Verification performed
 
-The local audit reported for all ten unique wheel files (including the already-published libtorrent wheel):
+### Archive and resolver checks
+
+For all ten unique wheel files (including the already-published libtorrent wheel):
 
 - ZIP CRC check passed.
-- Every listed file had a matching `RECORD` entry.
-- Recorded SHA-256 hashes and file sizes matched the archive contents.
-- Wheel tags were accepted by the local CPython 3.15 Windows x64 environment.
+- Every file matched its wheel `RECORD` entry for hash and size.
+- Wheel tags were accepted by CPython 3.15.3 Windows x64.
+- A `pip install --dry-run --ignore-installed --only-binary=:all:` resolver run over all nine additional wheels completed with exit code 0.
 
-## Checks not yet claimed
+### Clean-environment installation and import checks
 
-- A clean-environment pip dependency-resolution dry run for the complete set.
-- Installation and import tests for every package.
-- Runtime tests of the native extensions and Vulkan backend.
-- Broad Windows-version / GPU-driver compatibility.
-- Independent provenance verification for locally built wheels other than the exact upstream llama-cpp-python asset.
+All nine additional wheels and their resolved dependencies installed into a temporary CPython 3.15.3 virtual environment. `pip check` reported no broken requirements.
 
-Do not interpret archive integrity and compatible wheel tags as proof that every package or optional backend works on every Windows 64-bit system.
+All nine top-level/package imports passed:
+
+- `chess`
+- `diskcache`
+- `feedgen.feed`
+- `holehe`
+- `inflate64`
+- `llama_cpp.llama_cpp`
+- `outlines_core`
+- `bcj`
+- `sgmllib`
+
+### Functional smoke tests
+
+All nine package-level smoke checks passed:
+
+- chess: created a board and played legal SAN moves.
+- diskcache: wrote, read, and closed a temporary cache.
+- feedgen: generated Atom XML and parsed it successfully.
+- inflate64: compression/decompression round-trip returned the original bytes.
+- pybcj: BCJ encode/decode round-trip returned the original bytes.
+- sgmllib3k: parsed a simple SGML document.
+- outlines_core: generated a regex from a JSON Schema containing a date field; the native extension was present in the installed package.
+- holehe: package import passed. No live account-enumeration requests were run.
+- llama_cpp_python: the Vulkan DLL loaded, llama backend initialized and shut down, and `llama_supports_gpu_offload()` returned true. The backend enumerated an NVIDIA GeForce RTX 3050 device on the test host.
+
+### Remaining limitations
+
+- No actual LLM model was loaded or used for inference; Vulkan backend initialization and GPU enumeration are not an end-to-end generation test.
+- No live Holehe requests or external service integrations were tested.
+- No full upstream unit-test suites were run for these nine packages.
+- Broad Windows-version / GPU-driver compatibility and clean-machine reproducibility have not been established.
+- The package import and smoke checks are a useful functional baseline, not a security audit.
+- The llama-cpp-python wheel is an upstream binary asset mirrored here; it was not built by this repository.
+
+Do not interpret archive integrity, dependency resolution, import checks, or smoke tests as proof that every feature works on every Windows 64-bit system.

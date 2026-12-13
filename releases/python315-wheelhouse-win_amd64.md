@@ -19,9 +19,9 @@ https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases/tag/lib
 
 ## Verification status
 
-The archives passed ZIP CRC checks, and all files matched their wheel RECORD entries for size and SHA-256. The wheel tags were accepted by a CPython 3.15 Windows x64 environment.
+The nine wheels passed ZIP CRC and RECORD hash/size checks. Their tags were accepted by CPython 3.15.3 Windows x64. A dependency-resolution dry run completed successfully; all nine wheels installed in a temporary environment, all nine imports passed, and nine basic functional smoke tests passed. `pip check` reported no broken requirements.
 
-This is archive-level verification only. It does not claim clean-environment dependency resolution, installation/import success, runtime testing of all packages, or broad Windows compatibility.
+The llama-cpp-python Vulkan DLL loaded, and the backend detected the host's NVIDIA GeForce RTX 3050 with GPU offload support. No LLM model inference was performed. These checks do not establish broad Windows compatibility or substitute for each project's full upstream test suite.
 
 The full inventory, SHA-256 manifest, licensing notes, and limitations are documented here:
 https://github.com/nikitinsergey1998-debug/python315-wheelhouse/blob/main/docs/WHEELHOUSE_CPYTHON315_WIN_AMD64.md
@@ -29,5 +29,5 @@ https://github.com/nikitinsergey1998-debug/python315-wheelhouse/blob/main/docs/W
 ## Important licensing notes
 
 - holehe 1.61 is identified as GPL-3.0 by PyPI and its upstream repository. The wheel omits a license file; the corresponding GPL-3.0 text is provided in the repository.
-- sgmllib3k 1.0.0 is identified as BSD by PyPI metadata, but its wheel contains no license text and downstream package records do not agree on the license identifier. See the catalog note.
+- sgmllib3k 1.0.0 has inconsistent metadata: PyPI says BSD, while Debian's source copyright record identifies PSF-2 for the package files. The repository includes the PSF-2 notice at `licenses/PSF-2.0-sgmllib3k.txt`; see the catalog note.
 - All packages remain under their respective upstream licenses. This project does not relicense them.

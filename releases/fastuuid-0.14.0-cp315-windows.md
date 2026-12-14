@@ -1,6 +1,6 @@
 # fastuuid 0.14.0 — CPython 3.15 Windows x64 adaptation
 
-**Status:** locally built, installed, and tested. This wheel has **not** been published as a GitHub Release or to PyPI. It is a community adaptation, not an upstream fastuuid release.
+**Status:** locally built, installed, and tested. A GitHub Draft Release exists with the Windows x64 wheel and SHA256 file attached; it has not been published as a public release and has not been uploaded to PyPI. It is a community adaptation, not an upstream fastuuid release.
 
 ## Package and provenance
 
@@ -99,9 +99,9 @@ The repository records the package-level license and notice only. The presence o
 ## Release status and limitations
 
 - Local Windows x64 CPython 3.15 standard-ABI wheel: built, installed, and tested.
-- GitHub Release asset: **not published**.
+- GitHub Draft Release: wheel and SHA256 assets uploaded; public publication is pending final CI verification.
 - PyPI publication: **not performed**.
-- CI workflow / reproducible multi-platform build: **not yet configured**.
+- A manual GitHub Actions workflow for a reproducible Windows x64 CPython 3.15 build is proposed in the `fastuuid-cp315-ci` branch; it has not yet run. Other platforms and ABIs are outside its current scope.
 - `cp315t`, Linux, macOS, Windows ARM64, and Windows x86: **not tested**.
 - Upstream official Python 3.15 support: **not claimed**.
 

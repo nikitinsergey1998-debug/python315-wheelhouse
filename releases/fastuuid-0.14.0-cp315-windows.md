@@ -1,6 +1,6 @@
 # fastuuid 0.14.0 — CPython 3.15 Windows x64 adaptation
 
-**Status:** locally built, installed, and tested. A GitHub Draft Release exists with the Windows x64 wheel and SHA256 file attached; it has not been published as a public release and has not been uploaded to PyPI. It is a community adaptation, not an upstream fastuuid release.
+**Status:** locally built, installed, and tested; the GitHub Actions Windows x64 CPython 3.15 build and complete upstream test suite also passed. A GitHub Draft Release exists with the locally built Windows x64 wheel and SHA256 file attached; it has not been published as a public release and has not been uploaded to PyPI. It is a community adaptation, not an upstream fastuuid release.
 
 ## Package and provenance
 
@@ -63,7 +63,22 @@ Additional checks performed:
 
 These results establish the stated local test coverage only. They do not prove compatibility with every Windows build, Python implementation, architecture, ABI, or workload.
 
-### Performance observations
+#### GitHub Actions CI verification
+
+A manual GitHub Actions run completed successfully:
+
+- Run: [49225233287](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/actions/runs/49225233287)
+- Workflow commit: `d9ef9bd788efea080f740e7d69d72e078cb8ef82`
+- Runner: `windows-latest`; CPython 3.15 standard GIL x64.
+- All workflow steps succeeded, including the guarded compatibility patch, Rust formatting, wheel build, wheel installation/import, full upstream tests, archive integrity check, SHA256 generation, and artifact upload.
+- Upstream test suite: `96 passed in 56.71s`.
+- CI wheel: `fastuuid-0.14.0-cp315-cp315-win_amd64.whl`, 166,105 bytes.
+- CI wheel SHA-256: `7b83465c3f18238b639ffd593977bc5400f5eed835780f4b095fd461a609e7a0`.
+- Uploaded Actions artifact: `fastuuid-0.14.0-cp315-windows-x64`; retention expires 2027-01-13.
+
+The CI-built wheel is not byte-identical to the separately built local wheel documented above; the sizes and SHA-256 values differ. Both builds passed their respective test suites (96 tests in CI and 98 locally). The GitHub Draft Release still contains the local wheel and its matching checksum, not the CI artifact. These are separate build outputs and their checksums must not be interchanged.
+
+## Performance observations
 
 The repository's local benchmark run showed substantial improvements over the standard-library `uuid.UUID` operations in several measured cases. Representative observed mean ratios on the test machine included approximately 6.5× for UUID4 generation, 12.1× for UUID7 generation, 10.5× for UUID3 generation, and 6.8× for parsing bytes. Eight-thread UUID4/UUID7 bulk methods were approximately 6.4×/10.7× faster than the corresponding standard-library benchmark cases.
 
@@ -99,7 +114,8 @@ The repository records the package-level license and notice only. The presence o
 ## Release status and limitations
 
 - Local Windows x64 CPython 3.15 standard-ABI wheel: built, installed, and tested.
-- GitHub Draft Release: wheel and SHA256 assets uploaded; public publication is pending final CI verification.
+- GitHub Actions CI: passed on Windows x64 / CPython 3.15; see the CI verification section above.
+- GitHub Draft Release: contains the locally built wheel and its matching SHA256 asset; public publication has not been performed.
 - PyPI publication: **not performed**.
 - A manual GitHub Actions workflow for a reproducible Windows x64 CPython 3.15 build is merged into the wheelhouse repository; it has not yet run. Other platforms and ABIs are outside its current scope.
 - `cp315t`, Linux, macOS, Windows ARM64, and Windows x86: **not tested**.

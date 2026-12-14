@@ -81,6 +81,35 @@ py -3.15 -m pip install ./package-version-cp315-cp315-win_amd64.whl
 
 This index is not a blanket compatibility guarantee. Some artifacts are locally tested, some are CI-produced, and some are upstream binaries mirrored without modification. Detailed records distinguish these cases.
 
+## ONNX Runtime — CPython 3.15 compatibility work
+
+[ONNX Runtime](https://github.com/microsoft/onnxruntime) is being evaluated as a multi-platform native build for the standard CPython 3.15 ABI (`cp315`). This is an independent community compatibility effort; it is not an official Microsoft build and does not imply upstream support.
+
+### Planned build matrix
+
+| Platform | Architecture | Intended wheel platform tag | Status |
+|---|---|---|---|
+| Windows | x86-64 | `win_amd64` | CI validation |
+| Windows | ARM64 | `win_arm64` | CI validation |
+| Linux | x86-64 | `manylinux_2_28_x86_64` | CI validation + auditwheel repair |
+| Linux | ARM64 | `manylinux_2_28_aarch64` | CI validation + auditwheel repair |
+| macOS | Intel x86-64 | `macosx_*_x86_64` | CI validation |
+| macOS | Apple Silicon ARM64 | `macosx_*_arm64` | CI validation |
+
+The workflow targets the CPU execution provider only. CUDA, DirectML, ROCm, training packages, free-threaded CPython (`cp315t`), and other optional execution providers are outside this initial build matrix.
+
+### Build workflow and evidence
+
+- Workflow: [onnxruntime-cp315.yml](.github/workflows/onnxruntime-cp315.yml)
+- Working branch: [onnxruntime-cp315-ci](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/tree/onnxruntime-cp315-ci)
+- Upstream source: [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime), default tag `v1.32.0`; the selected tag can be changed with the manual workflow input.
+- Build method: upstream `tools/ci_build/build.py`, CMake, and platform-native toolchains.
+- Validation: install the produced wheel, import `onnxruntime`, and confirm `CPUExecutionProvider` is available.
+- Linux wheels are passed through `auditwheel repair` for the declared manylinux 2.28 policy before artifact upload.
+- Successful jobs upload separate, temporary GitHub Actions artifacts. No ONNX Runtime wheel is considered released until its artifact, wheel tags, checksum, installation, and runtime checks have been reviewed.
+
+The first matrix attempt ([run #2](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/actions/runs/49251423100)) failed before compilation because the workflow omitted the required `--build_dir` argument. That workflow defect has been corrected. The failed attempt is not evidence of an upstream Python 3.15 incompatibility. Current status and subsequent attempts are available in [GitHub Actions](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/actions/workflows/onnxruntime-cp315.yml).
+
 ## Quality and verification
 
 We aim to publish useful evidence alongside every build:

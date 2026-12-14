@@ -178,7 +178,7 @@ jobs:
               source = source.replace(marker, marker + "\n    " + new_marker, 1)
               path.write_text(source, encoding="utf-8", newline="\n")
           PY
-              "$PY" tools/ci_build/build.py --config Release --update --build --build_wheel --skip_tests --parallel 2 --compile_no_warning_as_error
+              "$PY" tools/ci_build/build.py --build_dir build/Linux --config Release --update --build --build_wheel --skip_tests --parallel 2 --compile_no_warning_as_error
               WHEEL=$(find build -type f -path "*/dist/onnxruntime*.whl" -print -quit)
               test -n "$WHEEL"
               mkdir -p wheelhouse

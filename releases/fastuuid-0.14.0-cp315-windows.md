@@ -101,7 +101,7 @@ The repository records the package-level license and notice only. The presence o
 - Local Windows x64 CPython 3.15 standard-ABI wheel: built, installed, and tested.
 - GitHub Draft Release: wheel and SHA256 assets uploaded; public publication is pending final CI verification.
 - PyPI publication: **not performed**.
-- A manual GitHub Actions workflow for a reproducible Windows x64 CPython 3.15 build is proposed in the `fastuuid-cp315-ci` branch; it has not yet run. Other platforms and ABIs are outside its current scope.
+- A manual GitHub Actions workflow for a reproducible Windows x64 CPython 3.15 build is merged into the wheelhouse repository; it has not yet run. Other platforms and ABIs are outside its current scope.
 - `cp315t`, Linux, macOS, Windows ARM64, and Windows x86: **not tested**.
 - Upstream official Python 3.15 support: **not claimed**.
 

@@ -28,13 +28,13 @@ We focus on more than producing a wheel file: each package should have a traceab
 
 | | Current collection |
 |---|---:|
-| Package distributions | **12** |
+| Package distributions | **13** |
 | Published wheel files | **38** |
 | GitHub Releases | **4** |
 | Target interpreter | **CPython 3.15** |
 | Build and release records | **Included** |
 
-<sub>Snapshot: 13 December 2026. Counts describe the published collection at that date.</sub>
+<sub>Snapshot: 14 December 2026. The catalog tracks 13 distributions; 38 wheel files across four GitHub Releases remain published. The fastuuid entry is a locally verified candidate and is not yet a release asset.</sub>
 
 ## Get a wheel
 

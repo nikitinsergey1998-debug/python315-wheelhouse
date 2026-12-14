@@ -56,7 +56,7 @@ jobs:
               ("#[pyclass(subclass, freelist = 1000)]",
                "#[pyclass(from_py_object, subclass, freelist = 1000)]", 1),
               (".downcast::<PyInt>()", ".cast::<PyInt>()", 6),
-              ("Context::new(clock_seq)", "ContextV1::new(clock_seq)", 1),
+              ("Context::new(clock_seq)", "ContextV1::new(clock_seq)", 2),
               ("/// à la postgres' uuid extension.",
                "/// Fast path inspired by PostgreSQL uuid extension.", 1),
           ]

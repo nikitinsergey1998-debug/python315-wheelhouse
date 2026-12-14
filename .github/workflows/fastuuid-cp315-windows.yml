@@ -67,29 +67,29 @@ jobs:
               text = text.replace(old, new)
           import re
 
-          getter = """        #[getter]
-          fn version(&self) -> Option<usize> {
-              // RFC UUIDs have the two most significant bits of byte 8 set to 10.
-              if self.handle.as_bytes()[8] & 0xC0 == 0x80 {
-                  Some(self.handle.get_version_num())
-              } else {
-                  None
-              }
-          }"""
+          getter_lines = [
+              "        #[getter]",
+              "        fn version(&self) -> Option<usize> {",
+              "            // RFC UUIDs have the two most significant bits of byte 8 set to 10.",
+              "            if self.handle.as_bytes()[8] & 0xC0 == 0x80 {",
+              "                Some(self.handle.get_version_num())",
+              "            } else {",
+              "                None",
+              "            }",
+              "        }",
+          ]
+          getter = "\\n".join(getter_lines)
 
-          if getter not in text:
-              pattern = re.compile(
-                  r"(?ms)^        #\[getter\]\n"
-                  r"        fn version\(&self\) -> Option<usize> \{\n"
-                  r".*?^        \}"
+          pattern = re.compile(
+              r"(?ms)^        #\\[getter\\]\\n"
+              r"        fn version\\(&self\\) -> usize \\{\\n"
+              r".*?^        \\}"
+          )
+          text, count = pattern.subn(lambda _: getter, text)
+          if count != 1:
+              raise SystemExit(
+                  f"version getter patch failed: expected 1 block, found {count}"
               )
-              text, count = pattern.subn(lambda _: getter, text)
-              if count != 1:
-                  raise SystemExit(
-                      f"version getter patch failed: expected 1 block, found {count}"
-                  )
-          else:
-              print("version getter patch already present")
 
           source.write_text(text, encoding="utf-8")
           PY

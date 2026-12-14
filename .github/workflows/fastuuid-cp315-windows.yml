@@ -79,9 +79,9 @@ jobs:
 
           if getter not in text:
               pattern = re.compile(
-                  r"(?ms)^        #\\[getter\\]\n"
-                  r"        fn version\\(&self\\) -> Option<usize> \\{\n"
-                  r".*?^        \\}"
+                  r"(?ms)^        #\[getter\]\n"
+                  r"        fn version\(&self\) -> Option<usize> \{\n"
+                  r".*?^        \}"
               )
               text, count = pattern.subn(lambda _: getter, text)
               if count != 1:

@@ -80,8 +80,8 @@ jobs:
           if new_marker not in source:
               if source.count(marker) != 1:
                   raise SystemExit("Expected exactly one Python 3.14 classifier in upstream setup.py")
-              source = source.replace(marker, marker + "\\n    " + new_marker, 1)
-              path.write_text(source, encoding="utf-8", newline="\\n")
+              source = source.replace(marker, marker + "\n    " + new_marker, 1)
+              path.write_text(source, encoding="utf-8", newline="\n")
           print("Python 3.15 classifier is present.")
           '@ | python -
 
@@ -174,8 +174,8 @@ jobs:
           if new_marker not in source:
               if source.count(marker) != 1:
                   raise SystemExit("Expected exactly one Python 3.14 classifier in setup.py")
-              source = source.replace(marker, marker + "\\n    " + new_marker, 1)
-              path.write_text(source, encoding="utf-8", newline="\\n")
+              source = source.replace(marker, marker + "\n    " + new_marker, 1)
+              path.write_text(source, encoding="utf-8", newline="\n")
           PY
               "$PY" tools/ci_build/build.py --config Release --update --build --build_wheel --skip_tests --parallel 2 --compile_no_warning_as_error
               WHEEL=$(find build -type f -path "*/dist/onnxruntime*.whl" -print -quit)
@@ -241,8 +241,8 @@ jobs:
           if new_marker not in source:
               if source.count(marker) != 1:
                   raise SystemExit("Expected exactly one Python 3.14 classifier in upstream setup.py")
-              source = source.replace(marker, marker + "\\n    " + new_marker, 1)
-              path.write_text(source, encoding="utf-8", newline="\\n")
+              source = source.replace(marker, marker + "\n    " + new_marker, 1)
+              path.write_text(source, encoding="utf-8", newline="\n")
           print("Python 3.15 classifier is present.")
           PY
 

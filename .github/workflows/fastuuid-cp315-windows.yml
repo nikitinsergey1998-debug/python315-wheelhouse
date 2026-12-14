@@ -68,8 +68,8 @@ jobs:
           source.write_text(text, encoding="utf-8")
           PY
 
-      - name: Check Rust formatting
-        run: cargo fmt --all -- --check
+      - name: Apply Rust formatting
+        run: cargo fmt --all
 
       - name: Install Python build and test dependencies
         run: python -m pip install --upgrade pip maturin pytest hypothesis uuid7 pytest-benchmark

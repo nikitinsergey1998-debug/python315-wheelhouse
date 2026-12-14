@@ -6,7 +6,7 @@ This project collects and publishes Python wheels for CPython 3.15, including na
 
 [**Browse downloadable wheels**](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases) · [Build records](releases/) · [Test results](docs/TEST_RESULTS.md) · [Report a problem](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/issues)
 
-> **Current snapshot — 2026-12-13:** 12 package distributions are tracked in the catalog, with 38 wheel files attached across four published GitHub Releases. The inventory below distinguishes locally tested artifacts, CI-produced artifacts, and upstream binaries mirrored without modification.
+> **Current snapshot — 2026-12-14:** 13 package distributions are tracked in the catalog. The existing 38 wheel files remain attached across four published GitHub Releases; the fastuuid 0.14.0 CPython 3.15 Windows x64 wheel is documented as a locally verified candidate and has not been published. The inventory below distinguishes locally tested artifacts, CI-produced artifacts, and upstream binaries mirrored without modification.
 
 ## Start here
 

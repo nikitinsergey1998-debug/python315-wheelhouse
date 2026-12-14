@@ -1,6 +1,6 @@
 # fastuuid 0.14.0 — CPython 3.15 Windows x64
 
-**Status:** The CPython 3.15 Windows x64 wheel was built and tested successfully in GitHub Actions. The exact CI-tested wheel and its SHA-256 manifest are included in this repository. A dedicated public GitHub Release and PyPI publication have not been made. This is a downstream community compatibility build, not an upstream fastuuid release.
+**Status:** The CPython 3.15 Windows x64 wheel was built and tested successfully in GitHub Actions and published as a public GitHub Release. The exact CI-tested wheel and its SHA-256 manifest are attached to that release. No PyPI publication has been made. This is a downstream community compatibility build, not an upstream fastuuid release.
 
 ## Package and provenance
 
@@ -44,6 +44,7 @@ The CI run also completed the artifact upload step. The downloadable repository 
 
 ## Download and verify
 
+- [Published GitHub Release and downloadable assets](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases/tag/fastuuid-0.14.0-cp315-win64)
 - [Wheel in this repository](../fastuuid-0.14.0-cp315-cp315-win_amd64.whl)
 - [SHA256 manifest](fastuuid-0.14.0-cp315-windows-SHA256SUMS.txt)
 - [GitHub Actions artifact](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/actions/runs/49240972592/artifacts/16729636401)
@@ -79,7 +80,7 @@ These checks concern a separate local build, not the CI wheel above. The CI resu
 - No compatibility claim is made for `cp315t`, Linux, macOS, Windows ARM64, or Windows x86.
 - A successful test suite does not guarantee every API, workload, or environment.
 - No PyPI publication has been performed.
-- A dedicated public GitHub Release for this adapted wheel is pending.
+- The adapted wheel is published as a GitHub Release asset; it has not been published to PyPI.
 
 ## Licensing note
 

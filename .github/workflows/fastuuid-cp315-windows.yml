@@ -78,12 +78,12 @@ jobs:
               "            }",
               "        }",
           ]
-          getter = "\\n".join(getter_lines)
+          getter = "\n".join(getter_lines)
 
           pattern = re.compile(
-              r"(?ms)^        #\\[getter\\]\\n"
-              r"        fn version\\(&self\\) -> usize \\{\\n"
-              r".*?^        \\}"
+              r"(?ms)^        #\[getter\]\n"
+              r"        fn version\(&self\) -> usize \{\n"
+              r".*?^        \}"
           )
           text, count = pattern.subn(lambda _: getter, text)
           if count != 1:

@@ -1,0 +1,267 @@
+name: ONNX Runtime CPython 3.15 CPU wheels
+
+on:
+  push:
+    branches:
+      - onnxruntime-cp315-ci
+  workflow_dispatch:
+    inputs:
+      ort_tag:
+        description: Upstream ONNX Runtime tag
+        required: true
+        default: v1.32.0
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: onnxruntime-cp315-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    name: Windows ${{ matrix.target_arch }} / CPython 3.15
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2022
+            target_arch: x64
+            python_arch: x64
+            generator: Ninja
+            msvc_arch: amd64
+          - runner: windows-11-vs2026-arm
+            target_arch: arm64
+            python_arch: arm64
+            generator: Visual Studio 18 2026
+            msvc_arch: arm64
+    steps:
+      - name: Checkout wheelhouse
+        uses: actions/checkout@v4
+
+      - name: Checkout upstream ONNX Runtime
+        uses: actions/checkout@v4
+        with:
+          repository: microsoft/onnxruntime
+          ref: ${{ inputs.ort_tag || 'v1.32.0' }}
+          path: onnxruntime
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Set up CPython 3.15
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          architecture: ${{ matrix.python_arch }}
+
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: ${{ matrix.msvc_arch }}
+
+      - name: Install build dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip setuptools wheel packaging cmake ninja
+          python -m pip install -r onnxruntime/tools/ci_build/requirements/pybind/requirements.txt
+
+      - name: Add Python 3.15 package classifier
+        shell: pwsh
+        run: |
+          @'
+          from pathlib import Path
+          path = Path("onnxruntime/setup.py")
+          source = path.read_text(encoding="utf-8")
+          marker = '"Programming Language :: Python :: 3.14",'
+          new_marker = '"Programming Language :: Python :: 3.15",'
+          if new_marker not in source:
+              if source.count(marker) != 1:
+                  raise SystemExit("Expected exactly one Python 3.14 classifier in upstream setup.py")
+              source = source.replace(marker, marker + "\\n    " + new_marker, 1)
+              path.write_text(source, encoding="utf-8", newline="\\n")
+          print("Python 3.15 classifier is present.")
+          '@ | python -
+
+      - name: Build CPU wheel
+        shell: pwsh
+        working-directory: onnxruntime
+        run: |
+          $buildArgs = @(
+            "--config", "Release",
+            "--update",
+            "--build",
+            "--build_wheel",
+            "--skip_tests",
+            "--parallel", "2",
+            "--compile_no_warning_as_error",
+            "--cmake_generator", "${{ matrix.generator }}"
+          )
+          if ("${{ matrix.target_arch }}" -eq "arm64") {
+            $buildArgs += "--arm64"
+          }
+          python tools/ci_build/build.py @buildArgs
+
+      - name: Install and smoke-test wheel
+        shell: pwsh
+        run: |
+          $wheel = Get-ChildItem -Path onnxruntime/build -Recurse -Filter "onnxruntime*.whl" | Select-Object -First 1
+          if (-not $wheel) { throw "No ONNX Runtime wheel was produced." }
+          python -m pip install $wheel.FullName
+          python -c "import onnxruntime as ort; print('ONNX Runtime:', ort.__version__); providers = ort.get_available_providers(); print('Providers:', providers); assert 'CPUExecutionProvider' in providers"
+
+      - name: Upload wheel
+        uses: actions/upload-artifact@v4
+        with:
+          name: onnxruntime-${{ inputs.ort_tag || 'v1.32.0' }}-cp315-win_${{ matrix.target_arch }}
+          path: onnxruntime/build/**/dist/onnxruntime*.whl
+          if-no-files-found: error
+          retention-days: 30
+
+  linux:
+    name: Linux ${{ matrix.arch }} / manylinux_2_28 / CPython 3.15
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+            image: quay.io/pypa/manylinux_2_28_x86_64:2026.05.07-2
+            auditwheel_plat: manylinux_2_28_x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+            image: quay.io/pypa/manylinux_2_28_aarch64:2026.05.07-2
+            auditwheel_plat: manylinux_2_28_aarch64
+    steps:
+      - name: Checkout wheelhouse
+        uses: actions/checkout@v4
+
+      - name: Checkout upstream ONNX Runtime
+        uses: actions/checkout@v4
+        with:
+          repository: microsoft/onnxruntime
+          ref: ${{ inputs.ort_tag || 'v1.32.0' }}
+          path: onnxruntime
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Build and smoke-test manylinux wheel
+        env:
+          ORT_TAG: ${{ inputs.ort_tag || 'v1.32.0' }}
+          AUDITWHEEL_PLAT: ${{ matrix.auditwheel_plat }}
+          MANYLINUX_IMAGE: ${{ matrix.image }}
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE/onnxruntime:/workspace" \
+            -w /workspace \
+            -e AUDITWHEEL_PLAT="$AUDITWHEEL_PLAT" \
+            "$MANYLINUX_IMAGE" bash -lc '
+              set -eux
+              PY=/opt/python/cp315-cp315/bin/python
+              test -x "$PY"
+              "$PY" -m pip install --upgrade pip setuptools wheel packaging
+              "$PY" -m pip install -r tools/ci_build/requirements/pybind/requirements.txt
+              "$PY" - <<'PY'
+          from pathlib import Path
+          path = Path("setup.py")
+          source = path.read_text(encoding="utf-8")
+          marker = "\"Programming Language :: Python :: 3.14\","
+          new_marker = "\"Programming Language :: Python :: 3.15\","
+          if new_marker not in source:
+              if source.count(marker) != 1:
+                  raise SystemExit("Expected exactly one Python 3.14 classifier in setup.py")
+              source = source.replace(marker, marker + "\\n    " + new_marker, 1)
+              path.write_text(source, encoding="utf-8", newline="\\n")
+          PY
+              "$PY" tools/ci_build/build.py --config Release --update --build --build_wheel --skip_tests --parallel 2 --compile_no_warning_as_error
+              WHEEL=$(find build -type f -path "*/dist/onnxruntime*.whl" -print -quit)
+              test -n "$WHEEL"
+              "$PY" -m pip install "$WHEEL"
+              "$PY" -c "import onnxruntime as ort; print(ort.__version__, ort.get_available_providers()); assert \"CPUExecutionProvider\" in ort.get_available_providers()"
+            '
+
+      - name: Upload wheel
+        uses: actions/upload-artifact@v4
+        with:
+          name: onnxruntime-${{ inputs.ort_tag || 'v1.32.0' }}-cp315-manylinux_2_28_${{ matrix.arch }}
+          path: onnxruntime/build/**/dist/onnxruntime*.whl
+          if-no-files-found: error
+          retention-days: 30
+
+  macos:
+    name: macOS ${{ matrix.arch }} / CPython 3.15
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15-intel
+            arch: x86_64
+            python_arch: x64
+          - runner: macos-15
+            arch: arm64
+            python_arch: arm64
+    steps:
+      - name: Checkout wheelhouse
+        uses: actions/checkout@v4
+
+      - name: Checkout upstream ONNX Runtime
+        uses: actions/checkout@v4
+        with:
+          repository: microsoft/onnxruntime
+          ref: ${{ inputs.ort_tag || 'v1.32.0' }}
+          path: onnxruntime
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Set up CPython 3.15
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          architecture: ${{ matrix.python_arch }}
+
+      - name: Install build dependencies
+        run: |
+          python -m pip install --upgrade pip setuptools wheel packaging cmake ninja
+          python -m pip install -r onnxruntime/tools/ci_build/requirements/pybind/requirements.txt
+
+      - name: Add Python 3.15 package classifier
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("onnxruntime/setup.py")
+          source = path.read_text(encoding="utf-8")
+          marker = '"Programming Language :: Python :: 3.14",'
+          new_marker = '"Programming Language :: Python :: 3.15",'
+          if new_marker not in source:
+              if source.count(marker) != 1:
+                  raise SystemExit("Expected exactly one Python 3.14 classifier in upstream setup.py")
+              source = source.replace(marker, marker + "\\n    " + new_marker, 1)
+              path.write_text(source, encoding="utf-8", newline="\\n")
+          print("Python 3.15 classifier is present.")
+          PY
+
+      - name: Build CPU wheel
+        working-directory: onnxruntime
+        run: |
+          python tools/ci_build/build.py --config Release --update --build --build_wheel --skip_tests --parallel 1 --compile_no_warning_as_error
+
+      - name: Install and smoke-test wheel
+        run: |
+          WHEEL=$(find onnxruntime/build -type f -path "*/dist/onnxruntime*.whl" -print -quit)
+          test -n "$WHEEL"
+          python -m pip install "$WHEEL"
+          python -c "import onnxruntime as ort; print('ONNX Runtime:', ort.__version__); providers = ort.get_available_providers(); print('Providers:', providers); assert 'CPUExecutionProvider' in providers"
+
+      - name: Upload wheel
+        uses: actions/upload-artifact@v4
+        with:
+          name: onnxruntime-${{ inputs.ort_tag || 'v1.32.0' }}-cp315-macosx_${{ matrix.arch }}
+          path: onnxruntime/build/**/dist/onnxruntime*.whl
+          if-no-files-found: error
+          retention-days: 30

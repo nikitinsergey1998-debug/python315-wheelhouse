@@ -60,6 +60,7 @@ The table lists the twelve package distributions currently tracked by this wheel
 | [outlines-core](https://pypi.org/project/outlines-core/) | 0.2.14 | `cp315-cp315-win_amd64` | [Download wheel](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases/download/python315-wheelhouse-2026.12.13/outlines_core-0.2.14-cp315-cp315-win_amd64.whl); native extension and schema-to-regex test passed |
 | [pybcj](https://pypi.org/project/pybcj/) | 1.0.8 | `cp315-cp315-win_amd64` | [Download wheel](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases/download/python315-wheelhouse-2026.12.13/pybcj-1.0.8-cp315-cp315-win_amd64.whl); native BCJ round-trip passed |
 | [sgmllib3k](https://pypi.org/project/sgmllib3k/) | 1.0.0 | `py3-none-any` | [Download wheel](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases/download/python315-wheelhouse-2026.12.13/sgmllib3k-1.0.0-py3-none-any.whl); SGML parser smoke test passed |
+| [fastuuid](https://github.com/fastuuid/fastuuid) | 0.14.0 | `cp315-cp315-win_amd64` | [Local build record](releases/fastuuid-0.14.0-cp315-windows.md); 98 pytest tests passed; not yet published |
 
 ## What the nine additional packages do
 
@@ -142,6 +143,16 @@ The [PyClipper workflow](.github/workflows/pyclipper-cp315-wheels.yml) completed
 The standard Windows x64 wheel, `pyclipper-1.4.0-cp315-cp315-win_amd64.whl`, was installed on Windows 11 x64 using `py -3.15`. Import/version verification and a real polygon-intersection operation passed. This local test confirms that specific wheel only; other platform and free-threaded artifacts have not been independently installed on the maintainer's machine.
 
 The Actions artifacts are temporary and expire on 2027-01-12. They are not permanent Release assets yet. See [the PyClipper build and verification record](releases/pyclipper-1.4.0-cp315.md) and [artifact ZIP SHA-256 manifest](releases/pyclipper-1.4.0-artifact-SHA256SUMS.txt). The recorded digests identify the ZIP artifacts, not the individual wheels.
+
+## fastuuid 0.14.0 / CPython 3.15
+
+The upstream fastuuid 0.14.0 release uses PyO3 0.26, which does not accept Python 3.15. A local adaptation updates PyO3 to 0.29.3 and adjusts the PyO3/UUID APIs. The resulting Windows x64 standard-ABI wheel was installed and tested on CPython 3.15.3; the complete test suite reported 98 passed. This is a community build, not an upstream release, and upstream classifiers still stop at Python 3.14.
+
+- [Detailed build, adaptation, test, and limitation record](releases/fastuuid-0.14.0-cp315-windows.md)
+- [Individual wheel SHA-256 manifest](releases/fastuuid-0.14.0-SHA256SUMS.txt)
+- [BSD 3-Clause upstream license notice](licenses/BSD-3-Clause-fastuuid.txt)
+
+The wheel is a local verification artifact only. No GitHub Release asset, PyPI upload, free-threaded wheel, or cross-platform build is claimed.
 
 ## Additional CPython 3.15 wheel release
 

@@ -68,6 +68,7 @@ py -3.15 -m pip install ./package-version-cp315-cp315-win_amd64.whl
 | [libtorrent](https://github.com/arvidn/libtorrent) | 2.1.3 | [Windows x64 release](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases/tag/libtorrent-2.1.3-cp315-win_amd64) |
 | [LZ4](https://github.com/python-lz4/python-lz4) | 4.4.5 | [Windows x86, x64, ARM64 · cp315 / cp315t](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases/tag/lz4-4.4.5-cp315-windows) |
 | [PyClipper](https://github.com/fonttools/pyclipper) | 1.4.0 | [Multi-platform Actions artifacts](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/actions/runs/49157523102) |
+| [fastuuid](https://github.com/fastuuid/fastuuid) | 0.14.0 | [Local CPython 3.15 Windows x64 build record](releases/fastuuid-0.14.0-cp315-windows.md) — not yet published |
 | chess | 1.11.2 | [Release assets](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases/tag/python315-wheelhouse-2026.12.13) |
 | diskcache | 5.6.3 | [Release assets](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases/tag/python315-wheelhouse-2026.12.13) |
 | feedgen | 1.0.0 | [Release assets](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases/tag/python315-wheelhouse-2026.12.13) |

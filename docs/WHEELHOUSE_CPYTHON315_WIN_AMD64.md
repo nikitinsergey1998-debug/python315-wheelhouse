@@ -36,6 +36,19 @@ C3AF95BEA573BEE598F2B2D2536AB8A0C6D167D795E4769997988A68BF06996A  holehe-1.61-py
 545B087838430CF3F5687CDB36DF125571D2F862AA876F7B45D9E606F9AF143E  sgmllib3k-1.0.0-py3-none-any.whl
 ```
 
+## fastuuid 0.14.0 — locally verified candidate (not published)
+
+| Property | Value |
+|---|---|
+| Wheel | `fastuuid-0.14.0-cp315-cp315-win_amd64.whl` |
+| Platform / ABI | Windows x86-64 / CPython 3.15 standard ABI (`cp315`) |
+| Size | 166,538 bytes |
+| SHA-256 | `3384238AE4744A13220CD444B389762F9B412D7980B9C1DE97C7AB8D2EA48595` |
+| Local verification | 98 pytest tests passed; wheel ZIP integrity check passed; installation/import passed |
+| Publication | No GitHub Release asset or PyPI upload |
+
+The wheel was built locally from upstream fastuuid 0.14.0 with PyO3 0.29.3 and the source compatibility changes described in the [build record](../releases/fastuuid-0.14.0-cp315-windows.md). The upstream classifiers stop at Python 3.14; this is a community adaptation tested on CPython 3.15.3, not a claim of upstream support. No free-threaded or non-Windows artifact is included.
+
 ## Package-specific license clarifications
 
 - **PyClipper 1.4.0:** the Python/Cython wrapper is MIT-licensed, but embedded Clipper 6.4.2 core is under Boost Software License 1.0. Do not describe the package as MIT-only. The BSL-1.0 text is available at [licenses/BSL-1.0-Boost.txt](../licenses/BSL-1.0-Boost.txt).

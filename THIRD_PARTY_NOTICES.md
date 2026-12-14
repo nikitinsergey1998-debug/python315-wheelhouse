@@ -20,6 +20,15 @@ The repository-level MIT license applies only to original project materials that
 | outlines-core | 0.2.14 | Apache-2.0 | License text is present in the wheel; transitive Rust crate licenses are not yet fully inventoried |
 | pybcj | 1.0.8 | LGPL-2.1-or-later | Contains code derived from p7zip; retain Hiroshi Miura and Igor Pavlov notices |
 | sgmllib3k | 1.0.0 | PSF-2 according to Debian source copyright record | PyPI metadata says BSD License; conflicting indicators are flagged and PSF-2 text is preserved |
+| fastuuid | 0.14.0 | BSD 3-Clause | Upstream notice preserved in `licenses/BSD-3-Clause-fastuuid.txt` and in the locally built wheel; transitive Rust dependency license inventory not yet completed |
+
+## fastuuid 0.14.0 — local CPython 3.15 Windows x64 build
+
+Upstream source: https://github.com/fastuuid/fastuuid/tree/0.14.0
+
+The upstream `Cargo.toml` declares `license = "BSD3"`. The upstream BSD 3-Clause notice is preserved in `licenses/BSD-3-Clause-fastuuid.txt` and was found in the wheel at `.dist-info/licenses/LICENSE`. The wheel contains a CycloneDX SBOM, but the transitive Rust crate license inventory has not yet been independently reviewed. Do not treat the SBOM's presence as proof that every dependency's license obligations have been audited.
+
+The local adaptation changes PyO3 from 0.26 to 0.29.3 and updates Rust API usage for Python 3.15 compatibility. The package's upstream version and license are unchanged. This record covers only the local Windows x64 `cp315` wheel; no `cp315t` or other platform artifact is claimed.
 
 ## libtorrent 2.1.3 — Windows x64 wheel
 

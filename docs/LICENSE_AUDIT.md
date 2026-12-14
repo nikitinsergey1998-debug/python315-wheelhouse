@@ -1,7 +1,7 @@
 # License audit — Python 3.15 Wheelhouse
 
 **Audit date:** 2026-12-13  
-**Scope:** all 12 distributions indexed in the repository, plus documented bundled components of the libtorrent 2.1.3 Windows x64 wheel.  
+**Scope:** all 13 distributions indexed or documented in the repository, plus documented bundled components of the libtorrent 2.1.3 Windows x64 wheel.  
 **Method:** compare the repository's wheel metadata inspection with upstream project/PyPI license declarations, upstream source notices, and recorded build configuration. This is a technical audit, not a legal opinion.
 
 ## Executive summary
@@ -32,6 +32,11 @@ Several packages have additional or ambiguous license layers that must be shown 
 | outlines-core | 0.2.14 | Apache-2.0 | Native Rust extension; transitive crate licenses not fully inventoried | **Conditional: Cargo dependency inventory needed** |
 | pybcj | 1.0.8 | LGPL-2.1-or-later | Derived p7zip code; retain Hiroshi Miura and Igor Pavlov notices | **Package license verified; preserve source access** |
 | sgmllib3k | 1.0.0 | PSF-2 according to Debian source copyright record | PyPI metadata/classifier conflicts by saying BSD License | **Upstream metadata discrepancy unresolved** |
+| fastuuid | 0.14.0 | BSD-3-Clause (upstream Cargo.toml declares `BSD3`) | Upstream license text is included in the wheel and preserved at `licenses/BSD-3-Clause-fastuuid.txt`; CycloneDX SBOM is present | **Package-level license identified; transitive dependency audit not completed** |
+
+## fastuuid 0.14.0 — BSD-3-Clause
+
+The upstream `fastuuid` 0.14.0 `Cargo.toml` declares `license = "BSD3"`, and the upstream `LICENSE` contains the BSD 3-Clause terms. The local wheel contains this notice under `.dist-info/licenses/LICENSE`; a copy is preserved in this repository at `licenses/BSD-3-Clause-fastuuid.txt`. The wheel also contains a CycloneDX SBOM. The SBOM's presence is not a completed license review of all transitive Rust crates or binary components; inspect the exact resolved dependency graph before claiming full dependency-license compliance. The legacy wheel `METADATA` `License:` field is empty, so the catalog relies on the upstream source declaration and included license text rather than that field.
 
 ## Important license interpretation
 

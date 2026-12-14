@@ -1,0 +1,122 @@
+name: fastuuid CPython 3.15 Windows x64
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fastuuid-cp315-windows
+  cancel-in-progress: false
+
+jobs:
+  build-test:
+    name: Build and test fastuuid 0.14.0 / CPython 3.15 / Windows x64
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout upstream fastuuid 0.14.0
+        uses: actions/checkout@v6
+        with:
+          repository: fastuuid/fastuuid
+          ref: "0.14.0"
+          persist-credentials: false
+
+      - name: Set up CPython 3.15
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+
+      - name: Set up stable Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      - name: Apply the documented CPython 3.15 compatibility patch
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          cargo = Path("Cargo.toml")
+          cargo_text = cargo.read_text(encoding="utf-8")
+          old_dep = 'version = "0.26"'
+          if cargo_text.count(old_dep) != 1:
+              raise SystemExit("Expected exactly one PyO3 0.26 dependency declaration")
+          cargo.write_text(cargo_text.replace(old_dep, 'version = "0.29.3"', 1), encoding="utf-8")
+
+          source = Path("src/lib.rs")
+          text = source.read_text(encoding="utf-8")
+          replacements = [
+              ("use uuid::{Builder, Context, Timestamp, Uuid, Variant, Version};",
+               "use uuid::{Builder, ContextV1, Timestamp, Uuid, Variant, Version};", 1),
+              ("#[pyclass(subclass, freelist = 1000)]",
+               "#[pyclass(from_py_object, subclass, freelist = 1000)]", 1),
+              (".downcast::<PyInt>()", ".cast::<PyInt>()", 6),
+              ("Context::new(clock_seq)", "ContextV1::new(clock_seq)", 1),
+              ("/// à la postgres' uuid extension.",
+               "/// Fast path inspired by PostgreSQL uuid extension.", 1),
+          ]
+          for old, new, expected_count in replacements:
+              actual = text.count(old)
+              if actual != expected_count:
+                  raise SystemExit(f"Patch guard failed: expected {expected_count} occurrence(s), found {actual}: {old}")
+              text = text.replace(old, new)
+          source.write_text(text, encoding="utf-8")
+          PY
+
+      - name: Check Rust formatting
+        run: cargo fmt --all -- --check
+
+      - name: Install Python build and test dependencies
+        run: python -m pip install --upgrade pip maturin pytest hypothesis uuid7 pytest-benchmark
+
+      - name: Build CPython 3.15 wheel
+        run: maturin build --release --interpreter python --out wheelhouse
+
+      - name: Install the built wheel
+        shell: bash
+        run: |
+          python -m pip install --force-reinstall wheelhouse/*.whl
+          python -c "import fastuuid; print('fastuuid import OK:', fastuuid.__version__ if hasattr(fastuuid, '__version__') else 'version attribute unavailable')"
+
+      - name: Run the complete upstream test suite
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          python -m pytest -v "$GITHUB_WORKSPACE/tests"
+
+      - name: Validate wheel archive and generate SHA256
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import hashlib
+
+          wheels = list(Path("wheelhouse").glob("*.whl"))
+          if len(wheels) != 1:
+              raise SystemExit(f"Expected exactly one wheel, found {len(wheels)}")
+          wheel = wheels[0]
+          with ZipFile(wheel) as archive:
+              bad_member = archive.testzip()
+              if bad_member is not None:
+                  raise SystemExit(f"Corrupt wheel member: {bad_member}")
+          digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+          Path("wheelhouse/SHA256SUMS.txt").write_text(
+              f"{digest}  {wheel.name}\n", encoding="ascii"
+          )
+          print(f"{wheel.name}: {wheel.stat().st_size} bytes")
+          print(f"SHA256: {digest}")
+          PY
+
+      - name: Upload tested wheel and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: fastuuid-0.14.0-cp315-windows-x64
+          path: wheelhouse/*
+          if-no-files-found: error
+          retention-days: 30

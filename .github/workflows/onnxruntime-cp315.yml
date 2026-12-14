@@ -117,7 +117,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: onnxruntime-${{ inputs.ort_tag || 'v1.32.0' }}-cp315-win_${{ matrix.target_arch }}
-          path: onnxruntime/build/**/dist/onnxruntime*.whl
+          path: onnxruntime/wheelhouse/onnxruntime*.whl
           if-no-files-found: error
           retention-days: 30
 
@@ -164,7 +164,7 @@ jobs:
               set -eux
               PY=/opt/python/cp315-cp315/bin/python
               test -x "$PY"
-              "$PY" -m pip install --upgrade pip setuptools wheel packaging
+              "$PY" -m pip install --upgrade pip setuptools wheel packaging auditwheel
               "$PY" -m pip install -r tools/ci_build/requirements/pybind/requirements.txt
               "$PY" - <<'PY'
           from pathlib import Path
@@ -181,7 +181,11 @@ jobs:
               "$PY" tools/ci_build/build.py --config Release --update --build --build_wheel --skip_tests --parallel 2 --compile_no_warning_as_error
               WHEEL=$(find build -type f -path "*/dist/onnxruntime*.whl" -print -quit)
               test -n "$WHEEL"
-              "$PY" -m pip install "$WHEEL"
+              mkdir -p wheelhouse
+              auditwheel repair --plat "$AUDITWHEEL_PLAT" --wheel-dir wheelhouse "$WHEEL"
+              REPAIRED=$(find wheelhouse -maxdepth 1 -type f -name "onnxruntime*.whl" -print -quit)
+              test -n "$REPAIRED"
+              "$PY" -m pip install "$REPAIRED"
               "$PY" -c "import onnxruntime as ort; print(ort.__version__, ort.get_available_providers()); assert \"CPUExecutionProvider\" in ort.get_available_providers()"
             '
 

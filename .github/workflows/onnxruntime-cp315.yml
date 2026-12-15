@@ -184,6 +184,8 @@ jobs:
             -e AUDITWHEEL_PLAT="$AUDITWHEEL_PLAT" \
             "$MANYLINUX_IMAGE" bash -lc '
               set -eux
+              git config --global --add safe.directory "*"
+              git config --global --get-all safe.directory
               PY=/opt/python/cp315-cp315/bin/python
               test -x "$PY"
               "$PY" -m pip install --upgrade pip setuptools wheel packaging auditwheel
@@ -200,7 +202,7 @@ jobs:
               source = source.replace(marker, marker + "\n    " + new_marker, 1)
               path.write_text(source, encoding="utf-8", newline="\n")
           PY
-              "$PY" tools/ci_build/build.py --build_dir build/Linux --config Release --update --build --build_wheel --skip_tests --parallel 2 --compile_no_warning_as_error --allow_running_as_root --cmake_extra_defines onnxruntime_BUILD_UNIT_TESTS=OFF
+              "$PY" tools/ci_build/build.py --build_dir build/Linux --config Release --update --build --build_wheel --skip_tests --parallel 2 --compile_no_warning_as_error --allow_running_as_root --skip_submodule_sync --cmake_extra_defines onnxruntime_BUILD_UNIT_TESTS=OFF
               WHEEL=$(find build -type f -path "*/dist/onnxruntime*.whl" -print -quit)
               test -n "$WHEEL"
               mkdir -p wheelhouse

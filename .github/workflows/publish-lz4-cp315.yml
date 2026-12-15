@@ -1,0 +1,116 @@
+name: Prepare and publish lz4-cp315 to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Actually publish to PyPI (false = validation only)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pypi-lz4-cp315
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Download, repackage, and validate six wheels
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download verified LZ4 release wheels
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p input dist
+          gh release download lz4-4.4.5-cp315-windows \
+            --repo "${{ github.repository }}" \
+            --pattern "lz4-4.4.5-*.whl" \
+            --dir input
+          ls -lh input
+          test "$(find input -maxdepth 1 -name '*.whl' | wc -l)" -eq 6
+
+      - name: Repackage and verify source hashes, metadata, and RECORD
+        run: |
+          python tools/repackage_lz4_for_pypi.py --input-dir input --output-dir dist
+          ls -lh dist
+
+      - name: Validate PyPI wheel metadata
+        run: |
+          python -m pip install --disable-pip-version-check twine
+          python -m twine check dist/*.whl
+
+      - name: Upload prepared distributions
+        uses: actions/upload-artifact@v4
+        with:
+          name: lz4-cp315-pypi-wheels
+          path: dist/*.whl
+          if-no-files-found: error
+          retention-days: 7
+
+  windows-smoke:
+    name: Install and test Windows x64 wheels
+    needs: prepare
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        abi:
+          - cp315
+          - cp315t
+    steps:
+      - name: Set up CPython 3.15
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.abi == 'cp315t' && '3.15t' || '3.15' }}
+          architecture: x64
+
+      - name: Download prepared wheels
+        uses: actions/download-artifact@v4
+        with:
+          name: lz4-cp315-pypi-wheels
+          path: dist
+
+      - name: Select matching wheel and install
+        shell: pwsh
+        run: |
+          $abi = "${{ matrix.abi }}"
+          $wheel = Get-ChildItem dist -Filter "*-$abi-win_amd64.whl" | Select-Object -First 1
+          if (-not $wheel) { throw "No x64 wheel found for ABI $abi" }
+          python -m pip install --disable-pip-version-check --no-index --no-deps $wheel.FullName
+
+      - name: Verify imports and compression round trips
+        run: |
+          python -c "import lz4, lz4.frame, lz4.block; data=b'CPython 3.15 LZ4 smoke test'*1000; f=lz4.frame.compress(data); assert lz4.frame.decompress(f)==data; b=lz4.block.compress(data, store_size=True); assert lz4.block.decompress(b)==data; print('LZ4', lz4.__version__, 'frame + block: PASS')"
+          python -m pip check
+
+  publish:
+    name: Publish to PyPI using Trusted Publishing
+    needs: [prepare, windows-smoke]
+    if: ${{ inputs.publish == true }}
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/lz4-cp315/
+    permissions:
+      id-token: write
+    steps:
+      - name: Download validated distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: lz4-cp315-pypi-wheels
+          path: dist
+
+      - name: Publish distributions
+        uses: pypa/gh-action-pypi-publish@release/v1

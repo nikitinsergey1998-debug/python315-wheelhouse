@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Repackage the verified libtorrent wheel under the distinct PyPI name libtorrent-cp315."""
+from __future__ import annotations
+import argparse, base64, csv, hashlib, io, sys, zipfile
+from email.parser import BytesParser
+from pathlib import Path, PurePosixPath
+
+SOURCE_WHEEL = "libtorrent-2.1.3-cp315-cp315-win_amd64.whl"
+SOURCE_SHA256 = "715db20488464477eb55e2429a11259e41f74e2e4ee6186751a3412e0b388abc"
+MSVCP_SHA256 = "0f885b509a685d2bbfa652fed26b5fb31d88fbdab0a978c641d1c7b8aa460aa9"
+NEW_DIST = "libtorrent_cp315-2.1.3.dist-info"
+NEW_WHEEL = "libtorrent_cp315-2.1.3-cp315-cp315-win_amd64.whl"
+MPL_NOTE = b"""MPL-2.0 CORRESPONDING SOURCE CODE
+
+The wheel includes executable components built with these MPL-2.0 dependencies.
+Corresponding source code forms are available at the exact upstream revisions:
+
+libdatachannel:
+https://github.com/paullouisageneau/libdatachannel/tree/6c50b6d88fd691957f1d7df0d80875e9cd57606b
+
+libjuice:
+https://github.com/paullouisageneau/libjuice/tree/4fa015bb029c254443e01f1ead24360df40ceb2e
+
+The MPL-2.0 license text is included in this wheel. Under MPL-2.0 sections
+3.1-3.2, recipients may obtain corresponding source code from these public
+repositories. If any MPL-covered files were modified for this build, the
+corresponding modified source files must also be made available under MPL-2.0.
+The build record documents pinned revisions but does not independently prove
+that no such modifications were made.
+"""
+
+def digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+def record_hash(data: bytes) -> str:
+    return "sha256=" + base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode()
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--input", required=True, type=Path)
+    ap.add_argument("--output-dir", required=True, type=Path)
+    args = ap.parse_args()
+    if args.input.name != SOURCE_WHEEL:
+        raise SystemExit(f"Unexpected input filename: {args.input.name}")
+    raw = args.input.read_bytes()
+    if digest(raw) != SOURCE_SHA256:
+        raise SystemExit("Input SHA-256 differs from the verified GitHub Release wheel.")
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    output = args.output_dir / NEW_WHEEL
+    if output.exists():
+        output.unlink()
+
+    with zipfile.ZipFile(io.BytesIO(raw)) as zin:
+        if zin.testzip():
+            raise SystemExit("Input wheel ZIP CRC check failed.")
+        names = zin.namelist()
+        roots = {n.split("/", 1)[0] for n in names if ".dist-info/" in n}
+        if len(roots) != 1:
+            raise SystemExit(f"Expected one dist-info root, found {sorted(roots)}")
+        old_dist = roots.pop()
+        old_prefix = old_dist + "/"
+        metadata_path, record_path = old_dist + "/METADATA", old_dist + "/RECORD"
+        if metadata_path not in names or record_path not in names:
+            raise SystemExit("Missing METADATA or RECORD.")
+        metadata_bytes = zin.read(metadata_path)
+        metadata = BytesParser().parsebytes(metadata_bytes)
+        if metadata.get("Name", "").lower().replace("_", "-") != "libtorrent" or metadata.get("Version") != "2.1.3":
+            raise SystemExit(f"Unexpected distribution metadata: {metadata.get('Name')} {metadata.get('Version')}")
+        payload = {n: zin.read(n) for n in names}
+        if not any(n.lower().endswith(".pyd") and "libtorrent" in n.lower() for n in names):
+            raise SystemExit("Native libtorrent extension not found.")
+        dlls = [n for n in names if PurePosixPath(n).name.lower() == "msvcp140.dll"]
+        if len(dlls) != 2 or any(digest(payload[n]) != MSVCP_SHA256 for n in dlls):
+            raise SystemExit("Bundled msvcp140.dll files failed identity/hash verification.")
+
+        lines = metadata_bytes.decode("utf-8").splitlines()
+        changed, out_lines = 0, []
+        for line in lines:
+            if line.lower().startswith("name:"):
+                out_lines.append("Name: libtorrent-cp315")
+                changed += 1
+            else:
+                out_lines.append(line)
+        if changed != 1:
+            raise SystemExit(f"Expected one Name header, found {changed}")
+        license_header = "License-File: licenses/MPL_SOURCE_REFERENCES.txt"
+        if license_header not in out_lines:
+            try:
+                separator = out_lines.index("")
+            except ValueError:
+                raise SystemExit("Malformed METADATA header.")
+            out_lines.insert(separator, license_header)
+        new_metadata = ("\n".join(out_lines) + "\n").encode()
+
+        new_payload = {}
+        for name, data in payload.items():
+            if name == record_path:
+                continue
+            if name == metadata_path:
+                target, data = NEW_DIST + "/METADATA", new_metadata
+            elif name.startswith(old_prefix):
+                target = NEW_DIST + "/" + name[len(old_prefix):]
+            else:
+                target = name
+            if target in new_payload:
+                raise SystemExit(f"Archive path collision: {target}")
+            new_payload[target] = data
+        mpl_path = NEW_DIST + "/licenses/MPL_SOURCE_REFERENCES.txt"
+        new_payload[mpl_path] = MPL_NOTE
+
+        rec = io.StringIO(newline="")
+        writer = csv.writer(rec, lineterminator="\n")
+        for name in sorted(new_payload):
+            data = new_payload[name]
+            writer.writerow((name, record_hash(data), str(len(data))))
+        writer.writerow((NEW_DIST + "/RECORD", "", ""))
+        new_payload[NEW_DIST + "/RECORD"] = rec.getvalue().encode()
+
+        with zipfile.ZipFile(output, "w") as zout:
+            for name in sorted(new_payload):
+                info = zipfile.ZipInfo(name)
+                info.compress_type = zipfile.ZIP_DEFLATED
+                info.external_attr = 0o100644 << 16
+                zout.writestr(info, new_payload[name])
+
+    with zipfile.ZipFile(output) as z:
+        if z.testzip():
+            raise SystemExit("Output wheel ZIP CRC check failed.")
+        meta = BytesParser().parsebytes(z.read(NEW_DIST + "/METADATA"))
+        if meta.get("Name") != "libtorrent-cp315" or meta.get("Version") != "2.1.3":
+            raise SystemExit("Output Name/Version check failed.")
+        if not any(n.lower().endswith(".pyd") for n in z.namelist()):
+            raise SystemExit("Native extension missing from output.")
+        if z.read(mpl_path) != MPL_NOTE:
+            raise SystemExit("MPL source notice missing or changed.")
+        rows = list(csv.reader(io.StringIO(z.read(NEW_DIST + "/RECORD").decode())))
+        record = {row[0]: row[1:] for row in rows}
+        if len(record) != len(z.namelist()) or set(record) != set(z.namelist()):
+            raise SystemExit("RECORD does not exactly enumerate wheel members.")
+        for name in z.namelist():
+            if name == NEW_DIST + "/RECORD":
+                if record[name] != ["", ""]:
+                    raise SystemExit("Invalid RECORD self-entry.")
+            else:
+                data = z.read(name)
+                if record[name] != [record_hash(data), str(len(data))]:
+                    raise SystemExit(f"RECORD check failed: {name}")
+        for name in dlls:
+            if digest(z.read(name)) != MSVCP_SHA256:
+                raise SystemExit(f"Runtime DLL changed: {name}")
+
+    print(f"Created: {output}")
+    print(f"Size: {output.stat().st_size}")
+    print(f"SHA-256: {digest(output.read_bytes())}")
+    print("PASS: ZIP CRC, metadata, native extension, MPL source notice, RECORD, MSVC DLL identity.")
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -136,7 +136,7 @@ def main() -> int:
         for line in out_lines:
             if not line.lower().startswith("license-file:"):
                 continue
-            rel = line.split(":", 1)[1].strip().replace("\\\\", "/")
+            rel = line.split(":", 1)[1].strip().replace("\\", "/")
             target_rel = rel
             target_member = NEW_DIST + "/licenses/" + target_rel
             if target_member in new_payload:

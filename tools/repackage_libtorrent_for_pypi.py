@@ -98,7 +98,7 @@ def main() -> int:
         license_headers = 0
         for line in out_lines:
             if line.lower().startswith("license-file:"):
-                value = line.split(":", 1)[1].strip().replace("\\\\", "/")
+                value = line.split(":", 1)[1].strip().replace("\\", "/")
                 while value.startswith("licenses/"):
                     value = value[len("licenses/"):]
                 if not value or value.startswith("/") or ".." in PurePosixPath(value).parts:

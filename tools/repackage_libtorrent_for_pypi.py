@@ -129,6 +129,32 @@ def main() -> int:
             if target in new_payload:
                 raise SystemExit(f"Archive path collision: {target}")
             new_payload[target] = data
+        # Carry every upstream PEP 639 license file into the canonical
+        # .dist-info/licenses/ directory. Some source wheels store these files
+        # under a different internal prefix, so resolve by exact basename and
+        # require a unique match rather than silently dropping license texts.
+        for line in out_lines:
+            if not line.lower().startswith("license-file:"):
+                continue
+            rel = line.split(":", 1)[1].strip().replace("\\\\", "/")
+            target_rel = rel
+            target_member = NEW_DIST + "/licenses/" + target_rel
+            if target_member in new_payload:
+                continue
+            basename = PurePosixPath(target_rel).name
+            matches = [
+                (name, data) for name, data in payload.items()
+                if PurePosixPath(name).name == basename
+                and name != record_path
+                and not name.endswith("/METADATA")
+            ]
+            if len(matches) != 1:
+                raise SystemExit(
+                    f"Cannot resolve License-File {rel!r}: "
+                    f"expected one source file named {basename!r}, found {len(matches)}"
+                )
+            new_payload[target_member] = matches[0][1]
+
         mpl_path = NEW_DIST + "/licenses/MPL_SOURCE_REFERENCES.txt"
         new_payload[mpl_path] = MPL_NOTE
 

@@ -228,8 +228,8 @@ def main() -> int:
             raise SystemExit("Output Name/Version check failed.")
         if meta.get("Description-Content-Type", "").split(";", 1)[0].strip().lower() != "text/markdown":
             raise SystemExit("Output Description-Content-Type header must explicitly declare text/markdown.")
-        if meta.get_content_type() != "text/markdown" or not meta.get_payload().strip():
-            raise SystemExit("Output Markdown description is missing or has the wrong content type.")
+        if not meta.get_payload().strip():
+            raise SystemExit("Output Markdown description is missing.")
         if not meta.get_payload().startswith("# libtorrent-cp315"):
             raise SystemExit("Output description does not contain the expected project heading.")
         if not any(n.lower().endswith(".pyd") for n in z.namelist()):

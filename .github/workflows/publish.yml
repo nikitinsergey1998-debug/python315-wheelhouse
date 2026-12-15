@@ -31,11 +31,11 @@ jobs:
 
       - name: Download verified GitHub Release wheel
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p input dist
           gh release download libtorrent-2.1.3-cp315-win_amd64 \
-            --repo "\${{ github.repository }}" \
+            --repo "${{ github.repository }}" \
             --pattern "libtorrent-2.1.3-cp315-cp315-win_amd64.whl" \
             --dir input
 
@@ -61,7 +61,7 @@ jobs:
   publish:
     name: Publish to PyPI using Trusted Publishing
     needs: prepare
-    if: \${{ inputs.publish == true }}
+    if: ${{ inputs.publish == true }}
     runs-on: ubuntu-latest
     environment:
       name: pypi

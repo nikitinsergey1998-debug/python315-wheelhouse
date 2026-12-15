@@ -1,12 +1,9 @@
 name: Build PyClipper wheels
 
 on:
-  push:
-    branches: [master, main]
-    tags: ["v*"]
-
-  pull_request:
-
+  # PyClipper is built from the upstream fonttools/pyclipper repository.
+  # Do not run this expensive matrix on unrelated commits in this wheelhouse.
+  # Start it explicitly from the Actions tab when a PyClipper build is needed.
   workflow_dispatch:
     inputs:
       pyclipper_version:

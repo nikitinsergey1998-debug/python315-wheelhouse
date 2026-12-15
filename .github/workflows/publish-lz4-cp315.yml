@@ -29,6 +29,23 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Check PyPI project-name availability
+        run: |
+          python - <<'PY'
+          from urllib.error import HTTPError
+          from urllib.request import urlopen
+
+          url = "https://pypi.org/pypi/lz4-cp315/json"
+          try:
+              with urlopen(url, timeout=20) as response:
+                  print("PyPI project lz4-cp315 already exists (HTTP", response.status, ").")
+                  raise SystemExit("Stop: confirm that this PyPI project belongs to this publisher before continuing.")
+          except HTTPError as error:
+              if error.code != 404:
+                  raise
+              print("PASS: lz4-cp315 is not registered on PyPI; it can be created through a configured pending Trusted Publisher.")
+          PY
+
       - name: Download verified LZ4 release wheels
         env:
           GH_TOKEN: ${{ github.token }}

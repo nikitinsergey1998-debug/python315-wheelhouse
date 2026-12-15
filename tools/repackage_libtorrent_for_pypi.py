@@ -83,6 +83,14 @@ def main() -> int:
                 out_lines.append(line)
         if changed != 1:
             raise SystemExit(f"Expected one Name header, found {changed}")
+        # The upstream METADATA contains a long description but omits its media type.
+        # Declare it as plain text so Twine/PyPI do not guess reStructuredText.
+        if metadata.get("Description") is not None and not any(line.lower().startswith("description-content-type:") for line in out_lines):
+            try:
+                separator = out_lines.index("")
+            except ValueError:
+                raise SystemExit("Malformed METADATA header.")
+            out_lines.insert(separator, "Description-Content-Type: text/plain; charset=UTF-8")
         license_header = "License-File: licenses/MPL_SOURCE_REFERENCES.txt"
         if license_header not in out_lines:
             try:
@@ -129,6 +137,8 @@ def main() -> int:
         meta = BytesParser().parsebytes(z.read(NEW_DIST + "/METADATA"))
         if meta.get("Name") != "libtorrent-cp315" or meta.get("Version") != "2.1.3":
             raise SystemExit("Output Name/Version check failed.")
+        if meta.get("Description") is not None and meta.get_content_type() != "text/plain":
+            raise SystemExit("Output Description-Content-Type must be text/plain.")
         if not any(n.lower().endswith(".pyd") for n in z.namelist()):
             raise SystemExit("Native extension missing from output.")
         if z.read(mpl_path) != MPL_NOTE:

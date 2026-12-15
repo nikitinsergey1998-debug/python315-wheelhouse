@@ -91,13 +91,29 @@ def main() -> int:
             except ValueError:
                 raise SystemExit("Malformed METADATA header.")
             out_lines.insert(separator, "Description-Content-Type: text/plain; charset=UTF-8")
-        license_header = "License-File: licenses/MPL_SOURCE_REFERENCES.txt"
-        if license_header not in out_lines:
+        # PEP 639 License-File paths are relative to the .dist-info/licenses/
+        # directory. Strip a redundant leading "licenses/" component so that
+        # the metadata path resolves to the actual archive member.
+        normalized_lines = []
+        license_headers = 0
+        for line in out_lines:
+            if line.lower().startswith("license-file:"):
+                value = line.split(":", 1)[1].strip().replace("\\\\", "/")
+                while value.startswith("licenses/"):
+                    value = value[len("licenses/"):]
+                if not value or value.startswith("/") or ".." in PurePosixPath(value).parts:
+                    raise SystemExit(f"Unsafe License-File metadata path: {value!r}")
+                normalized_lines.append(f"License-File: {value}")
+                license_headers += 1
+            else:
+                normalized_lines.append(line)
+        if license_headers == 0:
             try:
-                separator = out_lines.index("")
+                separator = normalized_lines.index("")
             except ValueError:
                 raise SystemExit("Malformed METADATA header.")
-            out_lines.insert(separator, license_header)
+            normalized_lines.insert(separator, "License-File: MPL_SOURCE_REFERENCES.txt")
+        out_lines = normalized_lines
         new_metadata = ("\n".join(out_lines) + "\n").encode()
 
         new_payload = {}
@@ -145,6 +161,15 @@ def main() -> int:
             raise SystemExit("Native extension missing from output.")
         if z.read(mpl_path) != MPL_NOTE:
             raise SystemExit("MPL source notice missing or changed.")
+        # Validate every PEP 639 License-File reference against its exact
+        # .dist-info/licenses/ archive member before Twine/PyPI sees the wheel.
+        for license_file in meta.get_all("License-File", []):
+            license_path = PurePosixPath(license_file)
+            if license_path.is_absolute() or ".." in license_path.parts:
+                raise SystemExit(f"Unsafe License-File path: {license_file!r}")
+            member = NEW_DIST + "/licenses/" + license_path.as_posix()
+            if member not in z.namelist():
+                raise SystemExit(f"License-File metadata entry has no matching archive member: {license_file} -> {member}")
         rows = list(csv.reader(io.StringIO(z.read(NEW_DIST + "/RECORD").decode())))
         record = {row[0]: row[1:] for row in rows}
         if len(record) != len(z.namelist()) or set(record) != set(z.namelist()):

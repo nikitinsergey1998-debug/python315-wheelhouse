@@ -8,8 +8,50 @@ from pathlib import Path, PurePosixPath
 SOURCE_WHEEL = "libtorrent-2.1.3-cp315-cp315-win_amd64.whl"
 SOURCE_SHA256 = "715db20488464477eb55e2429a11259e41f74e2e4ee6186751a3412e0b388abc"
 MSVCP_SHA256 = "0f885b509a685d2bbfa652fed26b5fb31d88fbdab0a978c641d1c7b8aa460aa9"
-NEW_DIST = "libtorrent_cp315-2.1.3.dist-info"
-NEW_WHEEL = "libtorrent_cp315-2.1.3-cp315-cp315-win_amd64.whl"
+OUTPUT_VERSION = "2.1.3.post1"
+NEW_DIST = f"libtorrent_cp315-{OUTPUT_VERSION}.dist-info"
+NEW_WHEEL = f"libtorrent_cp315-{OUTPUT_VERSION}-cp315-cp315-win_amd64.whl"
+PYPI_DESCRIPTION = """# libtorrent-cp315
+
+A community-packaged Windows x64 build of **libtorrent 2.1.3** for **CPython 3.15**. It provides the native `libtorrent` Python module while using the distinct PyPI distribution name `libtorrent-cp315`.
+
+> This is a Windows x86-64 wheel for standard CPython 3.15 (GIL build). It is not a universal wheel and does not support Linux, macOS, Windows ARM64, other Python versions, or the free-threaded `cp315t` ABI.
+
+## Installation
+
+```powershell
+py -3.15 -m pip install libtorrent-cp315==2.1.3.post1
+```
+
+## Quick check
+
+```python
+import libtorrent as lt
+
+print(lt.version)  # 2.1.3.0
+session = lt.session()
+```
+
+The distribution is named `libtorrent-cp315` for package installation, but the Python import remains `import libtorrent`.
+
+## Build and verification
+
+The wheel is repackaged from the project’s verified libtorrent 2.1.3 CPython 3.15 Windows x64 release asset. The native extension itself is not rebuilt during repackaging. The release workflow verifies the source wheel SHA-256, archive integrity, license-file metadata, wheel RECORD hashes, and PyPI metadata. A Windows CPython 3.15 x64 job installs the resulting wheel, imports `libtorrent`, checks the runtime version, creates a session, pauses and resumes it, and runs `pip check`.
+
+The upstream libtorrent 2.1.3 default B2 test set passed 116/116 targets in the documented Windows build. Additional focused tests covered tracker handling, RTC, WebTorrent, UPnP, and local peer transfers. These results do not establish compatibility across every Windows version or arbitrary public-Internet NAT/firewall configuration.
+
+## Project links
+
+- [Wheel build, release asset, and source verification](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/releases/tag/libtorrent-2.1.3-cp315-win_amd64)
+- [Python 3.15 Wheelhouse repository](https://github.com/nikitinsergey1998-debug/python315-wheelhouse)
+- [Upstream libtorrent project](https://github.com/arvidn/libtorrent)
+- [Detailed test results](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/blob/main/docs/TEST_RESULTS.md)
+- [Third-party notices and licensing](https://github.com/nikitinsergey1998-debug/python315-wheelhouse/blob/main/THIRD_PARTY_NOTICES.md)
+
+## License
+
+The wheel contains libtorrent and third-party components distributed under their respective licenses. License texts and notices are included in the wheel where applicable. See the linked third-party notices and the license files in the distribution for details.
+"""
 MPL_NOTE = b"""MPL-2.0 CORRESPONDING SOURCE CODE
 
 The wheel includes executable components built with these MPL-2.0 dependencies.
@@ -74,23 +116,28 @@ def main() -> int:
             raise SystemExit("Bundled msvcp140.dll files failed identity/hash verification.")
 
         lines = metadata_bytes.decode("utf-8").splitlines()
+        try:
+            separator = lines.index("")
+        except ValueError:
+            raise SystemExit("Malformed METADATA: header/body separator is missing.")
+        header_lines = lines[:separator]
         changed, out_lines = 0, []
-        for line in lines:
+        content_type_seen = False
+        for line in header_lines:
             if line.lower().startswith("name:"):
                 out_lines.append("Name: libtorrent-cp315")
                 changed += 1
+            elif line.lower().startswith("version:"):
+                out_lines.append(f"Version: {OUTPUT_VERSION}")
+            elif line.lower().startswith("description-content-type:"):
+                out_lines.append("Description-Content-Type: text/markdown; charset=UTF-8")
+                content_type_seen = True
             else:
                 out_lines.append(line)
         if changed != 1:
             raise SystemExit(f"Expected one Name header, found {changed}")
-        # The upstream METADATA contains a long description but omits its media type.
-        # Declare it as plain text so Twine/PyPI do not guess reStructuredText.
-        if not any(line.lower().startswith("description-content-type:") for line in out_lines):
-            try:
-                separator = out_lines.index("")
-            except ValueError:
-                raise SystemExit("Malformed METADATA header.")
-            out_lines.insert(separator, "Description-Content-Type: text/plain; charset=UTF-8")
+        if not content_type_seen:
+            out_lines.append("Description-Content-Type: text/markdown; charset=UTF-8")
         # PEP 639 License-File paths are relative to the .dist-info/licenses/
         # directory. Strip a redundant leading "licenses/" component so that
         # the metadata path resolves to the actual archive member.
@@ -114,7 +161,7 @@ def main() -> int:
                 raise SystemExit("Malformed METADATA header.")
             normalized_lines.insert(separator, "License-File: MPL_SOURCE_REFERENCES.txt")
         out_lines = normalized_lines
-        new_metadata = ("\n".join(out_lines) + "\n").encode()
+        new_metadata = ("\n".join(out_lines) + "\n\n" + PYPI_DESCRIPTION.strip() + "\n").encode("utf-8")
 
         new_payload = {}
         for name, data in payload.items():
@@ -177,12 +224,14 @@ def main() -> int:
         if z.testzip():
             raise SystemExit("Output wheel ZIP CRC check failed.")
         meta = BytesParser().parsebytes(z.read(NEW_DIST + "/METADATA"))
-        if meta.get("Name") != "libtorrent-cp315" or meta.get("Version") != "2.1.3":
+        if meta.get("Name") != "libtorrent-cp315" or meta.get("Version") != OUTPUT_VERSION:
             raise SystemExit("Output Name/Version check failed.")
-        if meta.get("Description-Content-Type", "").split(";", 1)[0].strip().lower() != "text/plain":
-            raise SystemExit("Output Description-Content-Type header must explicitly declare text/plain.")
-        if meta.get_content_type() != "text/plain":
-            raise SystemExit("Output Description content type must resolve to text/plain.")
+        if meta.get("Description-Content-Type", "").split(";", 1)[0].strip().lower() != "text/markdown":
+            raise SystemExit("Output Description-Content-Type header must explicitly declare text/markdown.")
+        if meta.get_content_type() != "text/markdown" or not meta.get_payload().strip():
+            raise SystemExit("Output Markdown description is missing or has the wrong content type.")
+        if not meta.get_payload().startswith("# libtorrent-cp315"):
+            raise SystemExit("Output description does not contain the expected project heading.")
         if not any(n.lower().endswith(".pyd") for n in z.namelist()):
             raise SystemExit("Native extension missing from output.")
         if z.read(mpl_path) != MPL_NOTE:
